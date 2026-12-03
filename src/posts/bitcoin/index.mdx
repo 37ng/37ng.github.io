@@ -13,44 +13,41 @@ import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainRevenue } from "./diagrams/OffchainRevenue";
 
-<AcceleratorPools />
-
-Bitcoin's subsidy havles every 210000 blocks(~4 years). By the time of 33 halving(~year 2140), it will shrink to 0. Then transaction fee will be the only compensation for maintaining the network.
+Bitcoin's subsidy havles every 210000 blocks(~4 years). By the time of 33 halving(~year 2140), it will shrink to 0. Then transaction fee will be the only compensation for miners to secure the network.
 
 How does transaction fee look like?
 
-## Onchain revenue
+## onchain revenue
 
-First, look at onchain revenue over the years.
-
-(show subsidy + txFee bar chart, diff color)
-
-if we omit subsidy:
-
-(show txFee bar chart)
-
-## offchain revenue
-
-Meanwhile, let's look at offchain revenue. mempool.space provides services publish acceleration data, records accelerated txs via its router.
-
-I paid $120 to accelerate a tx 8ab712793f52be691bfd70a971d30634168e3b71d0473bccab5f6486062c79be
-$120 was worth of ~155000 sats and the fee delta is 30000 sats. The actual fee boost is 0 since the tx has paid above the block's rate.
-[We find a formula to convert api data to actual payment]
-
-We crawl all data and group them by month x pools.
-
-(bar chart, each pool uses a diff color)
-
-Template vs Actual blocks are another source, but it's not certain that the differences is due to what factor.
-
-## assumed offchain revenue
-
-There are more offchain revenues, private business deals, un published data, so we try to find the pattern that could be offchain txs by observing mempool.space API.
-
-[same charts, but with addition of assumed offchain revenue]
-
-## What a pool earns off the book
-
-<OffchainRevenue client:visible />
+Onchain fee is largely relying on subsidy.
+(by default show onchain tx fee, toggle to combine tx fee with subsidy)
 
 <BitcoinTimeline variant="post" />
+
+## offchain revenue, published
+
+mempool.space(link) has a service that allow transactions to be accelerated in the partnership pools, and they publish data in the api endpoint. we aggregate the data by month & by pool and see how they spread.
+
+<AcceleratorPools />
+
+Tried mempool.space's servie, paid ~155000 sats to accelerate a tx, the fee delta(which is pools allocated to accelerate your tx) is 30000 sats. The actual fee boost is 0 so cost of pool is 0. since the tx has paid above the block's rate.
+[We find a formula to convert api data to actual payment]
+
+Observed all published data, feeDelta highest is 30000sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
+
+## offchain revenue, observed
+
+those non-relayable txs.
+
+## offchain revenue, assumed
+
+Evidently that's not all data. It would have business partnetship that might not published on api. Other pools might not publish data.(USDPool or something)
+
+so we try to find the pattern that could be offchain txs by observing mempool.space data.
+
+(read a month txs, blocks (read a few more in bq to get floor price),
+[chart of assumed revenue]
+
+## Summary
+
+<OffchainRevenue client:visible />
