@@ -13,17 +13,8 @@ import {
 } from "@/lib/stage";
 import { PrologueSheet } from "@/posts/prologue/PrologueSheet";
 
-/**
- * The fan's order, and the index number that comes out of it. Exported
- * because two things show that number: the raised panel above the hand, and
- * the stage caption underneath it. They sit on different sides of the
- * hydration line — one React island, one static Astro — so both read the
- * order from here, or the same post gets two different numbers. index.astro
- * sorts the one list before handing it to either.
- */
 export const CURATED_ORDER: string[] = ["prologue", "bitcoin", "rust-vecdb"];
 
-/** Anything not in CURATED_ORDER ranks after everything that is. */
 const rankOf = (id: string) => {
   const rank = CURATED_ORDER.indexOf(id);
   return rank === -1 ? CURATED_ORDER.length : rank;
@@ -53,10 +44,6 @@ interface PostsFanProps {
   posts: PostSummary[];
 }
 
-// The card title sits above an in-flow image, with the date pinned
-// absolute at the card's bottom edge — a second line would push the image
-// down into the date instead of wrapping harmlessly. Shrinking the font
-// until the (nowrap) text fits keeps it to one line at any card width.
 const TITLE_MAX_PX = 15;
 const TITLE_MIN_PX = 9;
 function fitTitleToOneLine(el: HTMLElement) {
@@ -68,21 +55,6 @@ function fitTitleToOneLine(el: HTMLElement) {
   }
 }
 
-/**
- * The homepage index, as a hand of cream index cards held at the bottom edge.
- * It is not an overlay any more — the fan is the landing page's own furniture:
- * always on screen, peeking above the bottom edge, rising when the pointer
- * reaches it. The stage behind it — backdrop, live furniture and caption —
- * stays alive underneath, pushed back and desaturated via the
- * `data-posts-open` bridge in global.css.
- *
- * Hovering a card raises that post's stage (src/lib/stage.ts), which is also
- * what lifts the card: the stage is the single source of truth, shared with
- * HeroStage, and nothing clears it. So the last card you touched is still the
- * stage after the fan drops. The prologue (id "prologue") is just another post
- * in `posts` — pinned first by CURATED_ORDER — not a bespoke card, so it goes
- * through this same rendering and linking path.
- */
 export function PostsFan({ posts }: PostsFanProps) {
   const sorted = sortCurated(posts);
   const count = sorted.length;
@@ -107,14 +79,7 @@ export function PostsFan({ posts }: PostsFanProps) {
   const active = found === -1 ? Math.floor(mid) : found;
   const activePost = sorted[active];
 
-  // Raising and lowering are decided from pointer geometry rather than from
-  // enter/leave on the dock: the dock is pointer-events:none (so the hero
-  // stays reachable through the gaps between cards), and an element that
-  // never receives the pointer never fires a leave event either.
   useEffect(() => {
-    // Measured once per resize rather than per move: the reach zone only
-    // depends on the viewport (its width is a calc() over vw-based clamps),
-    // and a getBoundingClientRect on every pointermove forces a layout.
     let reach = sensorRef.current?.getBoundingClientRect() ?? null;
     const measure = () => {
       reach = sensorRef.current?.getBoundingClientRect() ?? null;
@@ -123,11 +88,6 @@ export function PostsFan({ posts }: PostsFanProps) {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       if (raisedRef.current) {
-        // Measured against the cards themselves, not the dock: the dock's box
-        // reaches all the way up past the caption, which meant the hand stayed
-        // up until you had travelled the whole height of the title to get out
-        // of it. Read live rather than cached — it tracks the lifted card, so
-        // it moves whenever a different card takes the stage.
         const fan = fanRef.current;
         const lifted = fan?.querySelector<HTMLElement>('[data-active="true"]');
         const cards = (lifted ?? fan)?.getBoundingClientRect();
@@ -164,8 +124,6 @@ export function PostsFan({ posts }: PostsFanProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setRaised(false);
     };
-    // Touch has no hover, so the geometry above never lowers the fan for it —
-    // a press anywhere outside the dock is what puts the cards back down.
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse") return;
       if (!dockRef.current?.contains(e.target as Node)) setRaised(false);
@@ -184,9 +142,6 @@ export function PostsFan({ posts }: PostsFanProps) {
     };
   }, []);
 
-  // --fan-w is a vw-based clamp(), so a viewport resize changes the card
-  // (and so the title's available width) without any of these elements
-  // themselves resizing.
   useEffect(() => {
     const refit = () => {
       for (const el of Object.values(titleRefs.current)) {
@@ -197,11 +152,6 @@ export function PostsFan({ posts }: PostsFanProps) {
     return () => window.removeEventListener("resize", refit);
   }, [sorted]);
 
-  // Number keys are a keyboard stand-in for hover + click: the digit is the
-  // card's index (cardNo). First press raises that card, same as a hover.
-  // A second press on the same digit, while it's already up, opens it — same
-  // as a click. Routed through the real anchor's click() rather than a
-  // location change, so it keeps whatever navigation behaviour the <a> has.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -223,10 +173,6 @@ export function PostsFan({ posts }: PostsFanProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [sorted]);
 
-  // A click on a resting card raises the fan instead of opening the post —
-  // on touch there is no hover pass to raise it first, and on mouse a click
-  // on the sliver that shows is more likely a reach for the stack than for
-  // that one post.
   const guardTap = (e: { preventDefault: () => void }) => {
     if (!raisedRef.current) {
       e.preventDefault();
@@ -246,8 +192,6 @@ export function PostsFan({ posts }: PostsFanProps) {
 
       <div
         ref={dockRef}
-        // Keyboard gets the same affordance the pointer does: tabbing into a
-        // card raises the hand, tabbing back out puts it down.
         onFocusCapture={() => setRaised(true)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) {
@@ -262,11 +206,6 @@ export function PostsFan({ posts }: PostsFanProps) {
             raised ? "opacity-100" : "opacity-0"
           }`}
         >
-          {/* The hovered card is the stage, so this panel wears the stage's
-              own variables rather than reading activePost.color itself —
-              --hero-accent for the index line, and the same title/body ink
-              the stage caption uses, which is what keeps this readable over a
-              light backdrop instead of white-on-manila. */}
           {activePost && (
             <div>
               <p className="font-mono text-xs text-[var(--hero-accent,var(--color-signal-500))]">

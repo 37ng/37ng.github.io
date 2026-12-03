@@ -22,10 +22,6 @@ const sizeStyles: Record<Size, string> = {
   lg: "text-base px-5 py-2.5 gap-2",
 };
 
-/**
- * Base button primitive. Extend variantStyles/sizeStyles rather than
- * overriding with ad-hoc className calls at usage sites.
- */
 export function Button({
   variant = "primary",
   size = "md",

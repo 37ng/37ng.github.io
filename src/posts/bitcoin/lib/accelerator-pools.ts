@@ -11,7 +11,6 @@ export interface MonthRow {
   month: string;
   pools: Record<string, number>;
   sum: number;
-  /** That month's own BTC/USD, so a fee is never repriced at another month's rate. */
   btcUsd: number;
 }
 
@@ -42,7 +41,6 @@ export const MONTHS: MonthRow[] = Object.entries(raw as Raw)
 
 export const POOLS: PoolSeries[] = buildPools();
 
-// sum up fees for pools
 function buildPools(): PoolSeries[] {
   const totals = new Map<string, number>();
   const totalsUsd = new Map<string, number>();

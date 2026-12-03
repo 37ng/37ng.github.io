@@ -1,17 +1,3 @@
-/**
- * Deterministic pseudo data for the implied off-chain revenue figure
- * (src/components/diagrams/OffchainRevenue.tsx).
- *
- * This is a STAND-IN, not a measurement: it invents a month of blocks with
- * the shape real data will have, so the figure can be built and read before
- * the real numbers exist. Nothing about it is evidence of anything. When the
- * real Jan 2023 measurements land, they replace the JSON file this writes and
- * this script goes away — the component reads the file, never this.
- *
- * The seed is fixed, so re-running it reproduces the committed file exactly.
- *
- *   npm run offchain-pseudo
- */
 import { writeFileSync } from "node:fs";
 import { format } from "prettier";
 
@@ -44,7 +30,6 @@ function pickPool() {
   }
   return "Unknown";
 }
-// Pools that sell direct submission are flagged far more often.
 const FLAG_BIAS = {
   "Foundry USA": 0.9,
   AntPool: 1.6,
@@ -60,7 +45,6 @@ const FIRST_HEIGHT = 769795;
 const START = Date.UTC(2023, 0, 1, 0, 0, 0);
 const END = Date.UTC(2023, 1, 1, 0, 0, 0);
 
-// Walk the month one block at a time with exponential inter-block gaps.
 const blocks = [];
 let t = START;
 let h = FIRST_HEIGHT;
@@ -71,8 +55,6 @@ while (t < END) {
 }
 const totalBlocks = blocks.length;
 
-// Mempool pressure over the month: a slow swell mid-month plus noise. It
-// drives both the floor feerate and how often a below-floor tx shows up.
 function pressure(ts) {
   const day = (ts - START) / 86400000;
   return (
@@ -90,24 +72,18 @@ for (const b of blocks) {
   const rate = 0.055 * FLAG_BIAS[pool] * (0.6 + 0.7 * p);
   if (rnd() > rate) continue;
 
-  // One flagged tx is the common case; a batch of them is the interesting one.
   const txs = rnd() < 0.78 ? 1 : rnd() < 0.75 ? 2 : 2 + Math.floor(rnd() * 4);
   let vsize = 0;
   let weighted = 0;
   for (let i = 0; i < txs; i++) {
-    // Heavy tail: most are ordinary payments, a few are big consolidations.
     const v =
       rnd() < 0.72
         ? Math.round(between(180, 1400))
         : Math.round(between(9000, 240000));
-    // Below the floor by anything from a hair to the whole floor.
     const actual = Math.max(0.1, floorB * between(0.02, 0.72));
     vsize += v;
     weighted += actual * v;
   }
-  // Round the two feerates first, then derive the implied figure from the
-  // rounded pair: the tooltip shows both, and a reader who multiplies them
-  // out has to land on the number printed underneath.
   const floor2 = Math.round(floorB * 100) / 100;
   const actual2 = Math.round((weighted / vsize) * 100) / 100;
   const impliedSats = Math.round((floor2 - actual2) * vsize);
@@ -125,7 +101,6 @@ for (const b of blocks) {
   });
 }
 
-// Blocks found per calendar day — the denominator the coverage rail needs.
 const blocksPerDay = Array.from({ length: 31 }, () => 0);
 for (const b of blocks) blocksPerDay[new Date(b.t).getUTCDate() - 1] += 1;
 
@@ -138,8 +113,6 @@ const out = {
   blocksPerDay,
   blocks: flagged,
 };
-// Formatted by prettier rather than JSON.stringify, so re-running the script
-// never leaves the repo's own format check with something to say.
 writeFileSync(
   process.argv[2],
   await format(JSON.stringify(out), { parser: "json" }),

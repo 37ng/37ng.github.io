@@ -1,16 +1,6 @@
 @import "tailwindcss";
 
-/* ---------------------------------------------------------------
-   Design tokens
-   Engineering plan set / spec sheet: monospace is the interface
-   voice, not just the code voice. Cold blueprint-blue neutrals, one
-   oxide-orange signal reserved for rules, indices and hover states
-   — never body text. Zero radius, hairline dividers instead of
-   blurred shadows. Edit these values — everything else derives
-   from them.
------------------------------------------------------------------ */
 @theme {
-  /* Color: cold blue-slate ink ramp */
   --color-ink-950: #05070a;
   --color-ink-900: #0a0f15;
   --color-ink-800: #131b24;
@@ -22,7 +12,6 @@
   --color-ink-100: #dde6ea;
   --color-ink-50: #f1f5f7;
 
-  /* Oxide orange — rules, indices, hover states only. Never body text. */
   --color-signal-500: #ea580c;
   --color-signal-600: #c2410c;
   --color-signal-glow: #c2410c40;
@@ -30,28 +19,17 @@
   --color-warn-500: #f59e0b;
   --color-danger-500: #f87171;
 
-  /* Warm paper — the landing page's card catalog (PostsFan.tsx).
-     Deliberately breaks from the cold ink ramp: the whole point of the fan
-     of index cards is that warm paper laid over the dark hero reads
-     instantly as a different, physical layer. */
   --color-paper-100: #f1e9da;
   --color-paper-200: #e9e0cf;
-  /* Manila — the ground a light stage is printed on. Deliberately a step
-     below the cards' own cream: index cards have to keep reading as separate
-     objects lying on it, and on a matching tone they would dissolve into it. */
   --color-paper-300: #d9ccb5;
   --color-paper-ink: #211c14;
-  /* Body copy on manila. paper-muted is right for labels but too pale against
-     paper-300 for a caption you are meant to read. */
   --color-paper-body: #4a4235;
   --color-paper-muted: #6f6555;
 
-  /* Typography: mono is the UI voice, Fraunces is the display voice, Inter reads body copy */
   --font-display: "Fraunces", "Iowan Old Style", ui-serif, serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
-  /* Type scale — 1.25 ratio (major third), tuned for long-form reading */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -62,47 +40,22 @@
   --text-4xl: 3.052rem;
   --text-5xl: 3.815rem;
 
-  /* Radius: zero everywhere — spec sheets don't have rounded corners */
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
 
-  /* Panels get a hairline rule, not a blurred drop shadow */
   --shadow-panel: 0 1px 0 0 var(--color-ink-600);
 
-  /* Spacing: Tailwind's own base multiplier, declared explicitly (0.25rem is
-     Tailwind's default — this just makes it a deliberate, editable token rather
-     than an implicit one). --rhythm/--gutter/--measure derive from it so the
-     vertical grid, the marginalia column, and the prose line length all trace
-     back to one number instead of being ad-hoc em/ch values. */
   --spacing: 0.25rem;
-  --rhythm: calc(var(--spacing) * 7); /* 1.75rem — one text-base line box */
-  --gutter: calc(var(--rhythm) * 2); /* 3.5rem — marginalia column width */
-  --measure: calc(
-    var(--spacing) * 152
-  ); /* 38rem — prose line length, in rem so it's stable regardless of which font (Inter/Fraunces) renders the text */
+  --rhythm: calc(var(--spacing) * 7);
+  --gutter: calc(var(--rhythm) * 2);
+  --measure: calc(var(--spacing) * 152);
 }
 
-/* ---------------------------------------------------------------
-   Base
------------------------------------------------------------------ */
 html {
   color-scheme: dark;
 }
 
-/* ---------------------------------------------------------------
-   Light theme — dark is blueprint, light is paper.
-   Rather than teaching every component a second set of classes, this swaps
-   the ink ramp itself. The ramp is a *value* ramp (950 sits furthest back,
-   50 comes furthest forward), so re-pointing it at warm paper tones flips
-   every existing `bg-ink-900` / `text-ink-300` at once and keeps each
-   contrast relationship pointing the same way.
-
-   Scoped to pages that have prose in them. The homepage is full-bleed art
-   whose legibility is decided by each post's stageTone, not by a reading
-   preference — inverting the ramp under it would put near-black type on a
-   dark photograph. :has() is doing real work here, not decoration.
------------------------------------------------------------------ */
 html[data-theme="light"]:has(#post) {
   color-scheme: light;
 
@@ -111,9 +64,6 @@ html[data-theme="light"]:has(#post) {
   --color-ink-800: #e8e1d1;
   --color-ink-700: #d5cab4;
   --color-ink-600: #bdb098;
-  /* 4.6:1 on the paper ground above. It carries the date and every mono
-     label, which are normal-size text, so this one is pinned by contrast
-     rather than picked by eye. */
   --color-ink-400: #786d54;
   --color-ink-300: #6b6151;
   --color-ink-200: #4d4536;
@@ -121,10 +71,6 @@ html[data-theme="light"]:has(#post) {
   --color-ink-50: #1d1810;
 }
 
-/* The toggle shows the theme you'd switch *to*. Which glyph that is comes
-   from CSS, not from React state: the bootstrap sets data-theme before the
-   first paint, so a light-preferring visitor would otherwise watch the sun
-   flip to a moon the moment the island hydrated. */
 html[data-theme="light"] .theme-when-dark,
 html:not([data-theme="light"]) .theme-when-light {
   display: none;
@@ -138,36 +84,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The header sits directly on the art, so it reads from the stage's tone, not
-   from its color: a custom hue is free to be unreadable over a photograph,
-   and the label and clock are not. --stage-title resolves to near-white over
-   a dark stage and near-black over a light one. */
 .site-label,
 .site-nav-fg {
   color: var(--stage-title, var(--color-ink-50));
   transition: color 700ms ease-out;
 }
 
-/* ---------------------------------------------------------------
-   The stage
-   One subject on screen at a time — backdrop, live furniture and caption,
-   each a full-viewport layer stacked in HeroStage. Every layer is off by
-   default here; the rules that turn one back on are generated per post id in
-   index.astro, keyed on <html data-stage>, together with the head script that
-   sets that attribute before the body is parsed. It has to be CSS and it has
-   to be that early: the browser paints HeroStage's markup long before the
-   island hydrates, so a stage chosen in JSX shows the landing stage first and
-   cross-fades off it on the way back from a post.
------------------------------------------------------------------ */
 .stage-layer {
   opacity: 0;
-  /* visibility, not opacity alone. @react-three/fiber's Canvas writes
-     pointer-events:auto into an *inline* style on its own container, and no
-     ancestor's pointer-events can override an explicit value on a descendant
-     — so an invisible coin still took the cursor over every other stage. A
-     hidden element is out of hit testing entirely and the child cannot opt
-     back in. The 0s/700ms holds it visible through the fade-out; the
-     generated on-rule zeroes that delay so showing is immediate. */
   visibility: hidden;
   transition:
     opacity 700ms ease-out,
@@ -176,38 +100,16 @@ body {
     filter 900ms ease;
 }
 
-/* PostsFan flips data-posts-open on <html> when the fan rises — the stage is
-   static markup with no JS of its own, so an attribute is the whole bridge
-   (same pattern as ThemeToggle/[data-theme]). The stage pushes back and
-   desaturates: while the fan is up the cards are the subject and the stage
-   is backdrop. */
 html[data-posts-open="true"] .stage-layer {
   transform: scale(1.045) translateY(-3%);
   filter: saturate(0.45) brightness(0.62) blur(1px);
 }
 
-/* While the fan is up you're browsing cards, not spinning the coin. Both the
-   descendant selector and the !important are load-bearing, for the same
-   reason as the visibility above: the target is r3f's inline
-   pointer-events:auto, which only an important declaration outranks. */
 html[data-posts-open="true"] .stage-grab,
 html[data-posts-open="true"] .stage-grab * {
   pointer-events: none !important;
 }
 
-/* The stage caption sits bottom-left, exactly where the fan's own caption
-   would land once the cards rise — so it hands over to that one rather than
-   showing the same title twice. Same content either way: the fan only
-   changes where it is written, never what.
-
-   Its two colors are variables, not fixed ink tones: a light stage needs dark
-   type, and the generated per-stage rules set both from the post's own
-   stageTone. The fallbacks in the markup are the dark-stage defaults. */
-
-/* The light-stage pair, named here rather than written straight into the
-   generated rules — Tailwind drops any @theme token nothing in this
-   stylesheet references, and index.astro's generated CSS is invisible to it.
-   Without this line --color-paper-body would never be emitted. */
 :root {
   --stage-title-light: var(--color-paper-ink);
   --stage-body-light: var(--color-paper-body);
@@ -222,16 +124,9 @@ html[data-posts-open="true"] .stage-caption {
   pointer-events: none !important;
 }
 
-/* ---------------------------------------------------------------
-   Manila stage
-   The backdrop for a light stage: a sheet of drawing paper instead of a
-   photograph. Built from gradients and one noise tile rather than an image,
-   so it costs nothing to ship and scales to any viewport.
------------------------------------------------------------------ */
 .paper-sheet {
   background-color: var(--color-paper-300);
 }
-/* Engineering rules — minor every 24px, a heavier one every fifth. */
 .paper-grid {
   background-image:
     linear-gradient(
@@ -260,8 +155,6 @@ html[data-posts-open="true"] .stage-caption {
     120px 120px,
     120px 120px;
 }
-/* Card thumbnail scale — same rules, smaller cells, so the sheet reads as a
-   miniature rather than a 1:1 crop of the full backdrop. */
 .paper-grid-card {
   background-size:
     8px 8px,
@@ -269,18 +162,11 @@ html[data-posts-open="true"] .stage-caption {
     40px 40px,
     40px 40px;
 }
-/* Paper tooth. One small feTurbulence tile repeated, not a full-viewport
-   filter — the filter is rasterised once at tile size this way instead of
-   over every pixel on screen. multiply keeps the grain inside the paper's own
-   value range rather than washing it grey. */
 .paper-fibre {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
   opacity: 0.12;
 }
-/* Graphite, not ink: a soft wash of the paper's own dark tone, so the marks
-   sit *in* the sheet rather than printed on top of it. Round caps and joins
-   are most of what reads as pencil. */
 .paper-doodle {
   fill: none;
   stroke: color-mix(in srgb, var(--color-paper-ink) 42%, transparent);
@@ -289,11 +175,6 @@ html[data-posts-open="true"] .stage-caption {
   stroke-linejoin: round;
 }
 
-/* Selection wears the stage's own color like everything else on it —
-   --hero-accent is the current post's `color`, washed down to a tint. The
-   foreground tracks the tone rather than a fixed near-white: on a light stage
-   that would drop selected text out of the page entirely. Both fall back to
-   the shared orange and ink off the homepage, where neither variable is set. */
 ::selection {
   background-color: color-mix(
     in srgb,
@@ -302,15 +183,10 @@ html[data-posts-open="true"] .stage-caption {
   );
   color: var(--stage-title, var(--color-ink-50));
 }
-/* On post pages, selection picks up the post's own --accent-glow (defined
-   alongside #post below) instead of the shared orange — higher specificity
-   than the bare ::selection above, so it wins there without needing layers. */
 #post ::selection {
   background-color: var(--accent-glow);
 }
 
-/* Unlike <a>, a <button> gets no pointer cursor by default in any browser —
-   fixed once, globally, rather than adding `cursor-pointer` to every button. */
 button:not(:disabled) {
   cursor: pointer;
 }
@@ -331,20 +207,12 @@ button:not(:disabled) {
   }
 }
 
-/* All UI chrome — nav, labels, metadata, dates — speaks in mono, uppercase, tracked out.
-   Targets Tailwind's `font-mono` utility directly so every existing call site inherits
-   this for free; unlayered rules beat Tailwind's utility layer regardless of source order. */
 .font-mono {
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  /* letter-spacing adds trailing space after the last character too — without this,
-     centered mono labels sit visibly off-center by half that trailing gap. */
   margin-right: -0.12em;
 }
 
-/* Headings default to the display face everywhere, not just inside .prose-tech.
-   Fraunces' variable axes are driven per level so display sizes get genuinely
-   weird (higher opsz + SOFT + full WONK) rather than just scaling up. */
 h1,
 h2,
 h3,
@@ -377,39 +245,19 @@ h6 {
     "WONK" 1;
 }
 
-/* ---------------------------------------------------------------
-   Prose defaults for MDX/blog content
------------------------------------------------------------------ */
-/* --accent defaults to the shared signal color here; PostLayout overrides it
-   with an inline style set from the post's own `color` frontmatter, which
-   always wins over this stylesheet default on the same element. --accent-dark/
-   -glow are derived from whichever one is active, so every post gets its own
-   hover/highlight color in the varying degrees the signal palette used to be
-   the only one to have. */
 #post {
   --accent: var(--color-signal-500);
   --accent-dark: color-mix(in srgb, var(--accent) 78%, black);
   --accent-glow: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .prose-tech {
-  /* --measure is in rem, not ch — ch would resolve against whichever font is
-     current, and body copy renders in Fraunces (below), which is wider than
-     the sans it inherits. A rem-based measure stays correct either way. */
   max-width: var(--measure);
-  /* +2px over the base body size for readability at this measure. */
   font-size: calc(var(--text-base) + 2px);
   line-height: 1.75;
   color: var(--color-ink-200);
   counter-reset: section-counter;
-  /* Reserves the marginalia column inside .prose-tech's own box, so the §0N
-     markers below live inside this element's padding rather than depending on
-     outer page margins — immune to ancestor `overflow: hidden` and to whatever
-     centers the page. */
   padding-left: var(--gutter);
   container-type: inline-size;
-  /* Body copy reads in Fraunces too, not just headings. No explicit "opsz",
-     so the browser auto-selects a text-appropriate optical size rather than
-     inheriting the headings' display-sized settings. */
   font-family: var(--font-display);
 }
 .prose-tech h1,
@@ -417,11 +265,6 @@ h6 {
 .prose-tech h3 {
   color: var(--color-ink-50);
 }
-/* Heading margins are in rem (multiples of --rhythm), not em of each heading's own
-   font-size — em would put h2 and h3 on different grids since they're different
-   sizes. Bottom margins are set explicitly to at least --rhythm so they win the
-   margin-collapse against the paragraph below rather than being silently
-   overridden by it. */
 .prose-tech h2 {
   position: relative;
   counter-increment: section-counter;
@@ -434,12 +277,6 @@ h6 {
   margin-bottom: var(--rhythm);
   font-size: var(--text-xl);
 }
-/* §01 / §02 — auto-numbered section index in the marginalia column, mono. Positioned
-   in rem (via --gutter) rather than em of the heading's own font-size, so markers on
-   differently-sized headings still land in the same column. Falls back to an inline
-   prefix once .prose-tech's own rendered width (not the viewport's) can't spare the
-   gutter — a container query, since viewport width says nothing about whether this
-   element is centered or how much room its own box actually has. */
 .prose-tech h2::before {
   content: "§" counter(section-counter, decimal-leading-zero);
   position: absolute;
@@ -459,12 +296,6 @@ h6 {
     margin-right: 0.75em;
   }
 }
-/* Heading anchors — rehype-autolink-headings (astro.config.mjs) wraps each h2/h3's
-   whole text in this link, so hovering/clicking the title itself does the same
-   thing as hovering/clicking the "#": cursor turns to a pointer, click jumps to
-   the same href. Overrides .prose-tech a's link-wipe treatment below: this is a
-   UI affordance on prose headings, not body prose, so the text keeps the
-   heading's own color/font instead of picking up link styling. */
 .prose-tech .heading-anchor {
   color: inherit;
   text-decoration: none;
@@ -476,9 +307,6 @@ h6 {
 .prose-tech h3:hover .heading-anchor {
   color: var(--accent-dark);
 }
-/* The "#" itself stays a separate mono glyph, styled and hover-revealed
-   independently of the heading text it's appended after — mechanical reveal
-   (max-width, stepped), not a fade. */
 .prose-tech .heading-anchor-glyph {
   display: inline-block;
   margin-left: 0.6em;
@@ -519,9 +347,6 @@ h6 {
   padding: 0;
   color: var(--color-ink-100);
 }
-/* Links stay ink-colored (signal never touches body text) with a static neutral rule;
-   hover mechanically wipes a signal-colored underline left-to-right — a background-size
-   transition on a linear-gradient, not a fade. */
 .prose-tech a {
   color: var(--color-ink-50);
   text-decoration: none;
@@ -538,19 +363,11 @@ h6 {
   border-color: transparent;
   background-size: 100% 1.5px;
 }
-/* Icon-only links (e.g. GitHub/Twitter marks) skip the prose link-wipe
-   underline above — there's no text baseline for it to sit under. */
 .prose-tech a.icon-link {
   border-bottom: none;
   background-image: none;
 }
 
-/* Chart marks — carried as `currentColor` so one rule covers a whole figure's
-   worth of dots and stems. The post's own accent is picked for the blueprint
-   ground; on paper it washes out (a loud hue is chosen for identity, not for
-   contrast — see the two-axis note in AGENTS.md), so the light theme swaps in
-   the darkened variant that already carries the §0N markers. Scoped the same
-   way the ramp swap is, since the accent means nothing outside a post. */
 .chart-mark {
   color: var(--accent, var(--color-signal-500));
 }
@@ -558,11 +375,6 @@ html[data-theme="light"]:has(#post) .chart-mark {
   color: var(--accent-dark, var(--color-signal-600));
 }
 
-/* ---------------------------------------------------------------
-   Interactive primitives
------------------------------------------------------------------ */
-/* Interactive cards: a hard-offset border on hover, like print misregistration.
-   No blur, no easing curve — a flat 3px double-exposure that snaps in mechanically. */
 .spec-card {
   position: relative;
   padding: var(--rhythm);
@@ -576,8 +388,6 @@ html[data-theme="light"]:has(#post) .chart-mark {
   box-shadow: 3px 3px 0 0 var(--color-signal-600);
 }
 
-/* Nav items: a mono index number shutters open before the label on hover — a
-   mechanical reveal (max-width, stepped), never an opacity fade. */
 .nav-index {
   counter-reset: nav-index;
 }
@@ -601,29 +411,12 @@ html[data-theme="light"]:has(#post) .chart-mark {
   max-width: 3em;
 }
 
-/* ---------------------------------------------------------------
-   Posts fan — the landing page's index
-   A hand of index cards held at the bottom edge, part of the landing page
-   itself rather than an overlay: --fan-peek of each card stays on screen at
-   rest, and the whole hand rises when the pointer reaches it. Card position
-   is a pure function of --d (offset from the middle card) so PostsFan.tsx
-   only ever sets custom properties, never recomputes pixel math in JS — and
-   the clamp()s below mean the same fan degrades gracefully from desktop down
-   to a phone screen without a separate mobile layout.
------------------------------------------------------------------ */
-/* Plain :root, not @theme — HeroStage reads --fan-peek to keep its caption
-   clear of the resting cards, and Tailwind only emits the @theme variables it
-   sees used by a utility, which would miss a var referenced from raw CSS. */
 :root {
   --fan-w: clamp(112px, 26vw, 200px);
   --fan-h: calc(var(--fan-w) * 1.34);
   --fan-gap: clamp(46px, 11vw, 118px);
   --fan-peek: clamp(54px, 11vw, 96px);
 }
-/* The reach zone for the resting stack — as wide as the fan itself, not the
-   whole viewport, so sweeping the mouse along the bottom-left corner of a wide
-   screen doesn't summon the cards. PostsFan reads this box's rect to decide
-   when the pointer has arrived, and it doubles as the tap target on touch. */
 .posts-sensor {
   position: fixed;
   bottom: 0;
@@ -638,8 +431,6 @@ html[data-theme="light"]:has(#post) .chart-mark {
 .posts-fan {
   position: relative;
   height: var(--fan-h);
-  /* The +1.5rem cancels the dock's own pb-6, so exactly --fan-peek of the
-     card stack is left above the viewport's bottom edge at rest. */
   transform: translateY(calc(var(--fan-h) - var(--fan-peek) + 1.5rem));
   transition: transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -662,35 +453,12 @@ html[data-theme="light"]:has(#post) .chart-mark {
     transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 420ms ease;
 }
-/* Scoped to the raised fan — at rest only a sliver of each card is reachable,
-   and a card lifting out of the stack there would read as a glitch. */
 .posts-fan[data-raised="true"] .posts-fan-card[data-active="true"] {
   --fan-lift: clamp(-64px, -17vw, -104px);
   z-index: 90;
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
 }
 
-/* ---------------------------------------------------------------
-   Chart series
-   A stacked chart needs hues that stay apart for a colorblind reader, which
-   the ink ramp and the single signal orange cannot supply on their own.
-   Fourteen slots, fixed order, each pool keeping its slot whatever the mix
-   does. Steps are chosen per mode, not flipped: the light column is stepped
-   against warm paper, the dark column against ink-950. Slots 1-4 were run
-   through the palette validator (worst adjacent pair 9.2 ΔE light / 9.4 ΔE
-   dark under simulated deuteranopia); slots 5-14 exist because the
-   accelerator chart has one line per pool and 14 pools, and are separated by
-   hover and click rather than by hue alone.
-
-   --pool-* is the five-slot stacked palette, aliased onto the same slots so a
-   pool keeps one color across every figure. --pool-5 is its own neutral: it is
-   the residual bucket, not a series.
-
-   Plain :root rather than @theme for the same reason as --fan-* above:
-   nothing here becomes a Tailwind utility, and unreferenced @theme tokens
-   are dropped. --chart-surface is the page ground showing through the 2px
-   gap between stacked segments, so it tracks the body background.
------------------------------------------------------------------ */
 :root {
   --series-1: #d95926;
   --series-2: #199e70;
@@ -732,10 +500,6 @@ html[data-theme="light"]:has(#post) {
   --series-14: #58626f;
 }
 
-/* Slot 5 is the residual bucket, and the one slot deliberately below the
-   palette's chroma floor — a rest category should read as neutral. The hatch
-   is what carries it instead of hue: it stays distinct in print, in forced
-   colors, and for a reader who cannot separate it from slot 4. */
 .pool-rest {
   background-image: repeating-linear-gradient(
     45deg,
@@ -757,9 +521,6 @@ html[data-theme="light"]:has(#post) {
   }
 }
 
-/* Heatmap cells grow in from their own baseline. Driven by CSS, not by island
-   state: the panel is server-rendered long before it hydrates, so a JS-held
-   "grown" flag would leave the static markup invisible. */
 @keyframes heat-cell-in {
   from {
     opacity: 0;

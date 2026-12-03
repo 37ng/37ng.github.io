@@ -1,57 +1,10 @@
 #!/usr/bin/env node
-/**
- * Updates src/posts/bitcoin/data/epochs.json — one row per *finished* halving epoch,
- * aggregated from public history, plus the average BTC/USD needed to say what
- * that epoch's own tx fees were worth at the time.
- *
- * A finished epoch's numbers are permanent: once a halving has happened, its
- * fee total, average difficulty, date range, and average prices never
- * change. The open, still-running epoch is deliberately never written here —
- * its totals change every block, and this script only runs once per build, so
- * anything it wrote for the open epoch would already be stale by the time a
- * visitor loads the page. That epoch's live figures are instead fetched
- * straight from the visitor's own browser; this file only ever needs to grow
- * when a halving actually finishes one.
- *
- * The price is written out rather than the conversion it feeds: `avgBtcUsd`,
- * averaged over that epoch's own ~4-year span. The dollar figure is one
- * multiplication away from it, so the widget does that in memory rather than
- * storing a number that can be derived (see lib/bitcoin-timeline.ts).
- *
- * The average is period-matched on purpose, not priced at today's rate.
- * Pricing a 2011 fee at 2026 dollars would only measure Bitcoin's
- * appreciation, not what the fee actually cost to pay at the time.
- *
- * Steady state costs exactly one network call — the current tip height, to
- * check whether a new halving has happened. If it hasn't, nothing is written.
- * If it has, this fetches the newly-finished epoch's boundary timestamps from
- * mempool.space and its fee/difficulty/price totals from blockchain.info's
- * charts CSV export, and appends one row.
- *
- * All of this runs at build time — `npm run build` runs it automatically via
- * the `prebuild` script in package.json — and the widget reads the committed
- * JSON with no runtime fetch for any *finished* epoch. The open epoch has no
- * average of its own yet, so it prices itself off a live BTC/USD fetched
- * straight from the visitor's browser instead.
- *
- * A failed fetch does not fail the build: the committed JSON is already a
- * valid, usable epoch list, so a network hiccup during CI just means this
- * deploy ships with the same data as the last one, logged as a warning. The
- * only case that still fails the build is having no committed file to fall
- * back on at all — a first run with no data and no network is a real error,
- * not a stale-but-fine one.
- */
 import { access, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const OUT = fileURLToPath(
   new URL("../src/posts/bitcoin/data/epochs.json", import.meta.url),
 );
-// The protocol's own constants — a halving every 210,000 blocks, subsidy
-// halving each time from 50 BTC. Deriving epoch heights and subsidies from
-// these means the script keeps working past the next halving (block
-// 1,050,000, ~2028) with no code change: it reads the current tip and grows
-// the epoch list to match.
 const HALVING_INTERVAL = 210000;
 const INITIAL_SUBSIDY_BTC = 50;
 
@@ -75,7 +28,6 @@ async function blockTimestamp(height) {
   return block.timestamp;
 }
 
-/** blockchain.info charts CSV: "YYYY-MM-DD HH:MM:SS,value" per line. */
 function parseCsv(text) {
   return text
     .trim()
@@ -108,8 +60,6 @@ function sumInRange(series, start, end) {
 async function readExistingEpochs() {
   try {
     const parsed = JSON.parse(await readFile(OUT, "utf8"));
-    // Earlier versions of this file were a bare array. Normalize that away so
-    // a stale checkout doesn't crash the read.
     return Array.isArray(parsed) ? parsed : parsed.epochs;
   } catch {
     return [];
@@ -130,18 +80,9 @@ async function main() {
     (await getText("https://mempool.space/api/blocks/tip/height")).trim(),
   );
 
-  // Epoch i (0-indexed) is finished once the tip has passed its own end, i.e.
-  // reached height (i+1)*HALVING_INTERVAL. floor(tip/HALVING_INTERVAL) is
-  // exactly how many epochs that describes.
   const finishedCount = Math.floor(tipHeight / HALVING_INTERVAL);
 
   const onFile = await readExistingEpochs();
-  // A row written by an older version of this script either misses a field
-  // the widget now reads or carries one it has since dropped. Existing rows
-  // are spread into the output verbatim, so a dropped field would otherwise
-  // survive forever; the series this run downloads cover all of history
-  // anyway, so the cheapest correct answer is to recompute every epoch rather
-  // than patch rows in place.
   const stale = onFile.some(
     (epoch) =>
       typeof epoch.avgBtcUsd !== "number" ||
@@ -157,11 +98,6 @@ async function main() {
     return;
   }
 
-  // Only the boundary heights bracketing newly-finished epochs need a fresh
-  // mempool.space lookup — existing.length of them are already on
-  // file with their startDate known, so only the ones from there through
-  // finishedCount (inclusive, since each new epoch needs both its start and
-  // end) are new.
   const boundaryHeights = Array.from(
     { length: finishedCount - existing.length + 1 },
     (_, k) => (existing.length + k) * HALVING_INTERVAL,

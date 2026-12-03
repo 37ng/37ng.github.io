@@ -1,11 +1,3 @@
-/**
- * These check the data file, not the arithmetic around it. The figure is
- * currently drawn from a pseudo-data stand-in that real measurements will
- * replace (see the module comment in offchain-revenue.ts), and the swap is
- * where it can quietly go wrong: a file whose rows do not match the formula
- * printed under the figure, or whose flagged blocks outnumber the blocks it
- * claims were found that day, would still render — it would just be lying.
- */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -79,8 +71,6 @@ test("stats total the same sats the rows carry", () => {
 });
 
 test("the log scale stays inside the plot", () => {
-  // Every real row has to land in the drawn band, not clamped against an
-  // edge: a clamped mark reads as a value it does not have.
   for (const b of MONTH.blocks) {
     const n = logNorm(b.impliedSats);
     assert.ok(n > 0 && n < 1, `block ${b.h} (${b.impliedSats} sats) clamped`);
