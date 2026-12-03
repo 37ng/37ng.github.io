@@ -1,6 +1,8 @@
 # rules
 
-write concise comments only when needed.
+- write concise comments(less than 30 words) only when needed.
+
+- use squash-commit when merging PRs.
 
 # commands
 
