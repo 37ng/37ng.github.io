@@ -15,9 +15,6 @@ import {
   type FlaggedBlock,
 } from "../lib/offchain-revenue";
 
-// The viewBox is sized close to the width this figure actually renders at
-// inside the prose measure, so the 9-unit labels land near 9 real pixels
-// instead of being scaled down into illegibility.
 const VB_W = 640;
 const VB_H = 244;
 const PLOT_L = 40;
@@ -29,10 +26,7 @@ const PLOT_H = BASELINE - PLOT_TOP;
 const RAIL_TOP = 196;
 const RAIL_H = 28;
 
-/** The coverage rail is drawn against a fixed ceiling, not its own maximum —
-    a day's share has to mean the same thing in every month's figure. */
 const RAIL_CEILING = 0.2;
-/** Over this, a block gets a stem down to the baseline instead of a bare dot. */
 const NOTABLE_SATS = 500_000;
 
 const x = (frac: number) => PLOT_L + frac * PLOT_W;
@@ -59,8 +53,6 @@ export function OffchainRevenue() {
   );
   const stats = useMemo(() => monthStats(), []);
   const days = useMemo(() => coverageByDay(), []);
-  // The biggest blocks carry their own label, but only as many as fit: a
-  // second label within 110 units of one already placed would overprint it.
   const marked = useMemo(() => {
     const kept: FlaggedBlock[] = [];
     for (const b of topBlocks(8)) {
@@ -74,10 +66,6 @@ export function OffchainRevenue() {
   }, []);
   const top20 = useMemo(() => topBlocks(20), []);
 
-  // One overlay rect picks the nearest mark rather than each mark carrying its
-  // own hit target: a month of flagged blocks sits closer together than a
-  // fingertip, so nearest-by-x is both easier to hit and the only thing that
-  // works on touch.
   function pickNearest(clientX: number) {
     const rect = plotRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -139,11 +127,6 @@ export function OffchainRevenue() {
       {ledger ? (
         <Ledger rows={top20} />
       ) : (
-        /* The inner box carries both the min-width and the positioning
-           context: a tooltip placed against the scroller instead would drift
-           off its own stem as soon as the reader scrolled the plot sideways.
-           The min-width is what keeps the labels legible on a phone, where the
-           prose column leaves this figure under 300px. */
         <div className="overflow-x-auto">
           <div className="relative min-w-[30rem]">
             <svg
@@ -153,8 +136,6 @@ export function OffchainRevenue() {
               role="img"
               aria-label={`Implied off-chain revenue per block, ${monthLabel()}. ${stats.flaggedBlocks} of ${MONTH.totalBlocks} blocks carried a below-floor transaction, ${stats.totalBtc.toFixed(4)} BTC implied in total. Switch to the ledger view for the figures.`}
             >
-              {/* Decade rules — the vertical scale is log10, so each one is ten
-                times the last. */}
               {Y_DECADES.map((d) => (
                 <g key={d}>
                   <line
@@ -177,7 +158,6 @@ export function OffchainRevenue() {
                 </g>
               ))}
 
-              {/* Day rules every five days. */}
               {days
                 .filter((d) => d.day % 5 === 0 || d.day === 1)
                 .map((d) => (
@@ -202,10 +182,6 @@ export function OffchainRevenue() {
                 sats
               </text>
 
-              {/* One mark per flagged block: (floor_B − actual) × vsize. Only
-                the blocks over the notable threshold plant a stem — at four
-                hundred marks in a month, giving every one a stem fills the
-                plot in solid and nothing can be read out of it. */}
               {placed.map((b) => {
                 const on = hover?.h === b.h;
                 const stem = b.impliedSats >= NOTABLE_SATS;
@@ -234,8 +210,6 @@ export function OffchainRevenue() {
                 );
               })}
 
-              {/* The month's three biggest blocks carry their own label — the
-                rest are read off the tooltip or the ledger. */}
               {marked.map((b) => {
                 const px = x(monthFraction(b.t));
                 const py = y(b.impliedSats);
@@ -284,9 +258,6 @@ export function OffchainRevenue() {
                 />
               )}
 
-              {/* Coverage rail — the blocks that carried nothing. Each cell is
-                one calendar day; the filled part is the share of that day's
-                blocks that were flagged. */}
               <text
                 x={PLOT_L}
                 y={RAIL_TOP - 7}
@@ -372,8 +343,6 @@ export function OffchainRevenue() {
         </div>
       )}
 
-      {/* Deliberately not font-mono: the global mono rule uppercases, and four
-          lines of a sentence in caps is a wall. Mono stays on the labels. */}
       <p className="mt-3 border-t border-ink-800 pt-2 text-xs leading-relaxed text-ink-400">
         One mark per block that mined a transaction paying under its own floor;
         blocks over {formatSats(NOTABLE_SATS)} sats carry a stem. Height is

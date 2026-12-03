@@ -25,11 +25,6 @@ const { title, description = "" } = Astro.props;
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,100..900&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap"
     />
     {
-      /* Analytics, live site only. Two independent guards, because they cover
-         different holes: `import.meta.env.PROD` keeps the tag out of `npm run
-         dev` entirely, and `data-domains` makes the tracker itself no-op on any
-         hostname but the real one — which is what covers `npm run preview` and
-         any local build, both of which are PROD as far as Vite is concerned. */
       import.meta.env.PROD && (
         <script
           defer
@@ -41,20 +36,12 @@ const { title, description = "" } = Astro.props;
     }
     <ClientRouter />
     <script is:inline>
-      // Settles the theme before the body is parsed, so the page paints in the
-      // one it means to be. One IIFE, `var` only, on purpose: a view
-      // transition re-executes this in the same window, and a top-level
-      // `const` would throw on the second run. Same shape as the stage
-      // bootstrap in index.astro; keep the storage key in step with
-      // ThemeToggle.tsx.
       (function () {
         function apply() {
           var choice = null;
           try {
             choice = localStorage.getItem("theme");
-          } catch (e) {
-            // Storage throws outright in some privacy modes.
-          }
+          } catch (e) {}
           if (choice !== "light" && choice !== "dark") {
             choice = window.matchMedia("(prefers-color-scheme: light)").matches
               ? "light"
@@ -63,16 +50,12 @@ const { title, description = "" } = Astro.props;
           document.documentElement.dataset.theme = choice;
         }
         apply();
-        // A swap replaces <html>'s attributes with the incoming page's, which
-        // drops data-theme — reapply before that swap is painted.
         if (!window.__themeBootstrap) {
           window.__themeBootstrap = 1;
           document.addEventListener("astro:after-swap", apply);
         }
       })();
     </script>
-    <!-- Anything that has to be settled before the body is parsed — see the
-         stage bootstrap in index.astro. -->
     <slot name="head" />
   </head>
   <body>

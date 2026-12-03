@@ -14,17 +14,12 @@ const K = new Uint32Array([
 
 export type Hasher = (input: Uint8Array, out: Uint8Array) => void;
 
-// Specialised to one fixed input length so every buffer is allocated once and
-// reused — the mining loop calls this hundreds of thousands of times a second,
-// and per-call allocation alone would dominate the cost.
 export function createHasher(byteLength: number): Hasher {
   const blocks = Math.ceil((byteLength + 9) / 64);
   const buf = new Uint8Array(blocks * 64);
   const view = new DataView(buf.buffer);
   const w = new Uint32Array(64);
 
-  // Padding never changes for a fixed length, so it is written once here and
-  // left untouched — each call only overwrites the first `byteLength` bytes.
   buf[byteLength] = 0x80;
   view.setUint32(blocks * 64 - 4, byteLength * 8, false);
 
@@ -108,7 +103,6 @@ export function createHasher(byteLength: number): Hasher {
 
 const HEX = "0123456789abcdef";
 
-/** Bitcoin prints hashes as a big-endian number, i.e. byte-reversed. */
 export function toDisplayHex(digest: Uint8Array): string {
   let out = "";
   for (let i = digest.length - 1; i >= 0; i--) {
@@ -131,8 +125,6 @@ export function leadingZeroBits(digest: Uint8Array): number {
   return bits;
 }
 
-// Reads the digest from the tail, so the zeros it counts are the zeros
-// toDisplayHex prints on the left.
 export function meetsTarget(digest: Uint8Array, zeroBits: number): boolean {
   const last = digest.length - 1;
   const fullBytes = zeroBits >> 3;

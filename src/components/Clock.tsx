@@ -9,8 +9,6 @@ function formatTime(date: Date) {
   });
 }
 
-// Renders a placeholder until mount so SSR output and the first client render match,
-// then ticks every second off a real Date.
 export function Clock() {
   const [time, setTime] = useState<string | null>(null);
 

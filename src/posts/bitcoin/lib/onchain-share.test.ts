@@ -1,8 +1,3 @@
-/**
- * The onchain-share arithmetic behind the timeline's third readout: issued
- * supply walked from the halving schedule, and the revenue-over-supply
- * percentage printed against it.
- */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

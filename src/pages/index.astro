@@ -7,10 +7,6 @@ import { Clock } from "../components/Clock";
 import { getSortedPosts } from "../lib/posts";
 import { backdropFor } from "../lib/stage";
 
-// The committed art is already the stage's size and format — `npm run art`
-// made it that way from a master that never enters the repo — so the stage
-// takes it as-is rather than re-encoding a webp into a webp. Only the card
-// thumbnail is derived here, which is small enough to be worth the build step.
 const CARD_WIDTH = 480;
 
 async function cardSrc(image: ImageMetadata | undefined) {
@@ -18,19 +14,11 @@ async function cardSrc(image: ImageMetadata | undefined) {
   const thumbnail = await getImage({
     src: image,
     format: "webp",
-    // Clamped to the source's own width — getImage happily upscales
-    // otherwise, which just bloats the file without adding real detail.
     width: Math.min(CARD_WIDTH, image.width),
   });
   return thumbnail.src;
 }
 
-// One list feeds both islands: every post gets a card in the fan and a stage
-// behind it, so any card can be raised onto the stage. `heroImage` is the card
-// thumbnail, `stageImage` the same art full-bleed. It is sorted into the fan's
-// curated order here (sortCurated, from PostsFan) rather than inside the fan,
-// because the stage caption numbers itself off the same positions and the two
-// indexes have to agree.
 const posts = await getSortedPosts();
 const featured = posts.filter((post) => post.data.feat);
 const unordered = await Promise.all(
@@ -47,19 +35,8 @@ const unordered = await Promise.all(
 );
 const summaries = sortCurated(unordered);
 
-// What a first visit sees before any card has been hovered. The page doesn't
-// scroll — the fan is the only way through the rest.
 const LANDING_STAGE = "bitcoin";
 
-// Which stage is up has to be settled in CSS, not in the island: the browser
-// paints the server HTML long before React hydrates, so a stage chosen in JSX
-// would show the landing stage first and then cross-fade off it on the way
-// back from a post. These rules key off <html data-stage>, which the bootstrap
-// script below sets before the body is even parsed. Generated from the post
-// list rather than hand-written, so adding a post needs no edit here.
-// Unicode-aware on purpose: \w is ASCII-only, so a post id written in any
-// non-Latin script would be stripped to nothing and its stage rules would
-// silently target html[data-stage=""].
 const cssSafe = (value: string) =>
   value.replace(/[^\p{L}\p{N}\s#(),.%_-]/gu, "");
 const jsLiteral = (value: unknown) =>
@@ -67,32 +44,14 @@ const jsLiteral = (value: unknown) =>
 const stageRules = summaries
   .map((stage) => {
     const id = cssSafe(stage.id);
-    // Two independent axes, and keeping them apart is the whole point of this
-    // system. `color` is identity: one custom hue per post, free to be loud,
-    // and it never has to be legible over anything. `stageTone` is legibility:
-    // it picks a whole set of tones that work over that post's art, and every
-    // piece of text sitting on the stage reads from it.
     const accent = cssSafe(stage.color ?? "var(--color-signal-500)");
-    // Asked of the backdrop, not of the frontmatter: the same call decides
-    // which backdrop HeroStage draws, so the tone can't disagree with what is
-    // actually on screen. It also means a missing or stale stageTone on a post
-    // with no art can't render as white type on cream — a failure that hides
-    // rather than shows.
     const light = backdropFor(stage).tone === "light";
-    // The light pair is named in global.css, not written out here — Tailwind
-    // drops any @theme token that nothing in that stylesheet references, and
-    // this generated CSS is invisible to it.
     const title = light ? "var(--stage-title-light)" : "var(--color-ink-50)";
     const body = light ? "var(--stage-body-light)" : "var(--color-ink-300)";
     return [
       `html[data-stage="${id}"]{--hero-accent:${accent};--stage-title:${title};--stage-body:${body}}`,
-      // transition-delay:0s cancels the hold that keeps an outgoing layer
-      // visible through its fade — coming in has to be immediate.
       `html[data-stage="${id}"] [data-stage-id="${id}"]{opacity:1;visibility:visible;transition-delay:0s}`,
       `html[data-stage="${id}"] a[data-stage-id="${id}"]{pointer-events:auto}`,
-      // The stage recedes behind the raised fan by losing contrast, not by
-      // dimming: the brightness cut that makes a photograph sit back just
-      // makes paper look dirty. Outranks the shared rule on specificity.
       light
         ? `html[data-posts-open="true"][data-stage="${id}"] .stage-layer{filter:saturate(0.7) contrast(0.82)}`
         : "",
@@ -100,25 +59,16 @@ const stageRules = summaries
   })
   .join("");
 
-// Sets data-stage before the body is parsed, so the saved stage is what the
-// browser paints first. Written out as a string, and everything inside one
-// IIFE using `var`, on purpose: a view transition re-executes this script in
-// the same window, and a top-level `const` (which is what `define:vars` would
-// emit) throws on the second run.
 const stageBootstrap = `(function () {
   var known = ${jsLiteral(summaries.map((s) => s.id))};
   var landing = ${jsLiteral(LANDING_STAGE)};
   function apply() {
     var id = null;
-    // Storage throws outright in some privacy modes.
     try { id = sessionStorage.getItem("stage"); } catch (e) {}
-    // A stage saved before a post was renamed or removed has nothing to show.
     if (!id || known.indexOf(id) === -1) id = landing;
     document.documentElement.dataset.stage = id;
   }
   apply();
-  // A view transition swaps in the incoming page's <html> attributes, which
-  // drops data-stage — reapply before that swap is painted.
   if (!window.__stageBootstrap) {
     window.__stageBootstrap = 1;
     document.addEventListener("astro:after-swap", apply);

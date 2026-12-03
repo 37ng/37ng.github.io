@@ -38,13 +38,8 @@ async function fetchDailyPrices(fromMonth) {
 
 function completeMonthlyAverages(days) {
   if (days.length === 0) return {};
-  // A month is only averaged once the source covers its final calendar day.
-  // The month in progress would otherwise be written as a part-month average
-  // and then be wrong until the next run.
   const covered = days[days.length - 1].day;
   const buckets = new Map();
-  // Days before the first exchange quote are reported as 0, not as missing.
-  // Averaging them in would drag a month below what it ever traded at.
   for (const { day, usd } of days) {
     if (!Number.isFinite(usd) || usd <= 0) continue;
     const month = day.slice(0, 7);
@@ -79,8 +74,6 @@ async function readExisting() {
 
 const existing = await readExisting();
 const known = Object.keys(existing).sort();
-// Every committed month is a finished month, so the newest one is final and
-// the window can start after it.
 const from = known.length > 0 ? nextMonth(known.at(-1)) : undefined;
 
 let fetched;

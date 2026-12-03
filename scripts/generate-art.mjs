@@ -1,34 +1,9 @@
-/**
- * Turns a full-size master in `art-src/` into the one committed webp the site
- * builds from. The first folder under `art-src/` is the post slug, so a master
- * at `art-src/bitcoin/bg.png` becomes `src/posts/bitcoin/assets/bg.webp` — the
- * art sits in the post folder, beside that post's prose, data and diagrams.
- *
- * Why this exists rather than handing the master to Astro: a master is tens of
- * megabytes of lossless pixels, and committing one puts it in git history
- * forever — a second version doubles it, and no amount of build-time
- * optimisation takes it back out. So masters stay out of the repo (`art-src/`
- * is gitignored) and only this derivative is committed.
- *
- * It emits the *stage* width only. The card thumbnail is still Astro's job:
- * `index.astro` runs this file through `getImage()` to get the small one, the
- * same as before. This script exists to cap what enters git, not to replace
- * the build's image pipeline.
- *
- * Run it when a master changes, not on every build.
- *
- *   npm run art                        # every master, default quality
- *   npm run art -- --quality 100       # lossless-ish, bigger file
- *   npm run art -- --sizes 1920        # a different stage width
- *   npm run art -- bitcoin/bg          # just one master, by path
- */
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 const SRC_DIR = "art-src";
 const OUT_DIR = "src/posts";
-/** The full-bleed stage width. Astro derives every smaller size from it. */
 const DEFAULT_SIZES = [2560];
 const DEFAULT_QUALITY = 90;
 const MASTERS = /\.(png|jpe?g|tiff?|webp)$/i;
@@ -104,16 +79,11 @@ for (const file of entries) {
   console.log(`\n${name}  (master ${kb(master.size)})`);
 
   for (const width of sizes) {
-    // withoutEnlargement: a master narrower than the target is left alone
-    // rather than upscaled into a bigger file with no more detail in it.
     const buffer = await sharp(source)
       .resize({ width, withoutEnlargement: true })
       .webp({ quality })
       .toBuffer();
 
-    // One width per master is the normal case, so the plain name is the file
-    // the posts import. A second --sizes entry gets the width appended rather
-    // than silently overwriting the first.
     const out = outPath(
       sizes.length === 1 ? `${name}.webp` : `${name}-${width}.webp`,
     );

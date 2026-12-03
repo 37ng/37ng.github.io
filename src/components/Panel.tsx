@@ -2,14 +2,9 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
-  label?: string; // optional eyebrow, e.g. a file path or step marker
+  label?: string;
 }
 
-/**
- * Panel: the base container for cards, code demos, diagram frames.
- * Deliberately sharp-edged and bordered — a "drafting table" surface,
- * not a soft elevated card.
- */
 export function Panel({
   children,
   label,
