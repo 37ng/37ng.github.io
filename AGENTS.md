@@ -1,6 +1,6 @@
 # rules
 
-- write concise comments(less than 30 words) only when needed.
+- never comments on code, comments only edited by human.
 
 - use squash-commit when merging PRs.
 
