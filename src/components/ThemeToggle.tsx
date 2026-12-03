@@ -12,7 +12,7 @@ function readTheme(): Theme {
 /**
  * Sun/moon toggle, beside the date in the post header. Pins an explicit
  * choice — data-theme on <html> — which the CSS in global.css reads ahead of
- * prefers-color-scheme (see the light/dark note in CLAUDE.md). Persisted to
+ * prefers-color-scheme (see the light/dark note in AGENTS.md). Persisted to
  * localStorage rather than sessionStorage: a reading preference, unlike the
  * homepage stage, is one a visitor would expect to carry across visits.
  */
