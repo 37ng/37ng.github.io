@@ -26,7 +26,7 @@
     "art": "node scripts/generate-art.mjs",
     "bitcoin-epochs": "node scripts/generate-bitcoin-epochs.mjs",
     "bitcoin-price": "node scripts/generate-bitcoin-price.mjs",
-    "offchain-pseudo": "node scripts/generate-offchain-pseudo.mjs src/posts/bitcoin/data/pseudo-offchain-revenue-jan2023.json",
+    "offchain-pseudo": "node scripts/generate-offchain-pseudo.mjs src/posts/2-bitcoin/data/pseudo-offchain-revenue-jan2023.json",
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {

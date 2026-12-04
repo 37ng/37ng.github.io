@@ -11,7 +11,7 @@ import {
   stageServerSnapshot,
   subscribeStage,
 } from "@/lib/stage";
-import { PrologueSheet } from "@/posts/prologue/PrologueSheet";
+import { PrologueSheet } from "@/posts/1-prologue/PrologueSheet";
 
 export const CURATED_ORDER: string[] = ["prologue", "bitcoin", "rust-vecdb"];
 
