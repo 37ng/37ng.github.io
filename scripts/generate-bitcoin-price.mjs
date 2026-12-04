@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const OUT = fileURLToPath(
-  new URL("../src/posts/bitcoin/data/price.json", import.meta.url),
+  new URL("../src/posts/2-bitcoin/data/price.json", import.meta.url),
 );
 const CHART = "https://api.blockchain.info/charts/market-price";
 const MONTH = /^\d{4}-\d{2}$/;

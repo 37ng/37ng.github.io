@@ -3,7 +3,7 @@ import { access, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const OUT = fileURLToPath(
-  new URL("../src/posts/bitcoin/data/epochs.json", import.meta.url),
+  new URL("../src/posts/2-bitcoin/data/epochs.json", import.meta.url),
 );
 const HALVING_INTERVAL = 210000;
 const INITIAL_SUBSIDY_BTC = 50;
