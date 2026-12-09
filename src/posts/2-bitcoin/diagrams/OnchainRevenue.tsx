@@ -4,12 +4,10 @@ import {
   annualizedShare,
   axisMax,
   axisTicks,
-  feeShareOfRevenue,
   formatAmount,
   formatAxis,
   formatShare,
   inUnit,
-  revenueBtc,
   sweepDelay,
   yearTicks,
   type RevenueBar,
@@ -55,8 +53,10 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
   const years = useMemo(() => yearTicks(bars), [bars]);
   const firstPriced = bars.find((bar) => bar.btcUsd !== null);
 
-  const amount = revenueBtc(row, "total");
-  const value = inUnit(amount, row, unit);
+  const parts = [
+    { label: "subsidy", btc: row.subsidyBtc, tone: SUBSIDY_TONE },
+    { label: "fees", btc: row.feeBtc, tone: 1 },
+  ];
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
@@ -69,14 +69,34 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-4">
-        <div>
-          <div className="font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
             <UnitToggle unit={unit} onChange={setUnit} />
-            <span className="ml-3">{formatAmount(value, unit)}</span>
+            {parts.map((part, index) => (
+              <span
+                key={part.label}
+                className="inline-flex items-baseline whitespace-nowrap"
+              >
+                {index > 0 && <span className="mr-3 opacity-35">+</span>}
+                <span
+                  className="mr-1.5 h-2.5 w-2.5 shrink-0 self-center"
+                  style={{ background: "currentColor", opacity: part.tone }}
+                  aria-hidden="true"
+                />
+                <span aria-label={part.label}>
+                  {formatAmount(inUnit(part.btc, row, unit), unit)}
+                </span>
+              </span>
+            ))}
           </div>
-          <div className="font-mono text-[9px] whitespace-nowrap tabular-nums opacity-70">
-            annualized {formatShare(annualizedShare(amount, row))} of supply
-            {` · fees ${formatShare(feeShareOfRevenue(row))} of revenue`}
+          <div className="font-mono text-[9px] tabular-nums opacity-70">
+            {parts
+              .map(
+                (part) =>
+                  `${part.label} ${formatShare(annualizedShare(part.btc, row))}`,
+              )
+              .join(" · ")}{" "}
+            of btc in circulation, annualized
           </div>
         </div>
         <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">

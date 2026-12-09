@@ -106,7 +106,7 @@ test("year ticks mark the first bar and each bar that starts a new year", () => 
   ]);
 });
 
-test("a long history labels every few years, counted from the first", () => {
+test("a long history labels the first year and every fourth, on the halving years", () => {
   const payload: SourcePayload = {
     source: "test",
     bar_blocks: 1,
@@ -121,7 +121,7 @@ test("a long history labels every few years, counted from the first", () => {
     })),
   };
   const years = yearTicks(toBars(payload, {})).map((tick) => tick.year);
-  assert.deepEqual(years, ["2009", "2012", "2015", "2018", "2021", "2024"]);
+  assert.deepEqual(years, ["2009", "2012", "2016", "2020", "2024"]);
 });
 
 test("the bar sweep stays under a second however many bars there are", () => {

@@ -137,11 +137,11 @@ export function formatDollars(usd: number): string {
 
 export { formatShare };
 
-export const MAX_YEAR_LABELS = 7;
+export const YEAR_LABEL_EVERY = 4;
 
 export function yearTicks(
   bars: RevenueBar[],
-  maxLabels: number = MAX_YEAR_LABELS,
+  every: number = YEAR_LABEL_EVERY,
 ): { index: number; year: string }[] {
   const starts = bars.flatMap((row, index) => {
     const year = row.month.slice(0, 4);
@@ -149,9 +149,9 @@ export function yearTicks(
       ? [{ index, year }]
       : [];
   });
-  const step = Math.max(1, Math.ceil(starts.length / maxLabels));
-  const firstYear = Number(starts[0]?.year ?? 0);
-  return starts.filter(({ year }) => (Number(year) - firstYear) % step === 0);
+  return starts.filter(
+    ({ index, year }) => index === 0 || Number(year) % every === 0,
+  );
 }
 
 export function sweepDelay(index: number, count: number): number {
