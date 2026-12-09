@@ -141,7 +141,3 @@ export function yearTicks(
     return month === "01" || index === 0 ? [{ index, year }] : [];
   });
 }
-
-export function isLatest(months: RevenueMonth[], index: number): boolean {
-  return index === months.length - 1;
-}

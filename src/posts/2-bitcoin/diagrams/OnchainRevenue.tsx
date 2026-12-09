@@ -9,7 +9,6 @@ import {
   formatAxis,
   formatShare,
   inUnit,
-  isLatest,
   revenueBtc,
   yearTicks,
   type Mode,
@@ -60,7 +59,6 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
 
   const amount = revenueBtc(row, mode);
   const value = inUnit(amount, row, unit);
-  const latest = isLatest(months, selected);
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
@@ -89,7 +87,6 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           <div>{formatMonth(row.month)}</div>
           <div className="text-[9px] opacity-60">
             #{formatHeight(row.firstBlock)}
-            {latest ? ` – #${formatHeight(row.lastBlock)} so far` : ""}
           </div>
         </div>
       </div>
@@ -165,9 +162,8 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
       </div>
 
       <div className="mt-4 font-mono text-[9px] opacity-70">
-        bitcoin chain via bigquery · calendar month (utc) by block time ·{" "}
-        {unit === "usd" ? "usd at the month's average price · " : ""}
-        latest month in progress
+        calendar month (utc) by block time ·{" "}
+        {unit === "usd" ? "usd at the month's average price" : ""}
       </div>
     </figure>
   );
