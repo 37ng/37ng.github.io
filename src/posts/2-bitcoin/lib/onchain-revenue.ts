@@ -1,4 +1,5 @@
 import {
+  BLOCKS_PER_HALVING,
   BLOCKS_PER_YEAR,
   formatBtc,
   formatShare,
@@ -137,21 +138,21 @@ export function formatDollars(usd: number): string {
 
 export { formatShare };
 
-export const YEAR_LABEL_EVERY = 4;
-
 export function yearTicks(
   bars: RevenueBar[],
-  every: number = YEAR_LABEL_EVERY,
 ): { index: number; year: string }[] {
-  const starts = bars.flatMap((row, index) => {
+  const halvings = bars.flatMap((row, index) =>
+    index === 0 || row.firstBlock % BLOCKS_PER_HALVING === 0
+      ? [{ index, year: row.month.slice(0, 4) }]
+      : [],
+  );
+  if (halvings.length > 1) return halvings;
+  return bars.flatMap((row, index) => {
     const year = row.month.slice(0, 4);
     return index === 0 || bars[index - 1].month.slice(0, 4) !== year
       ? [{ index, year }]
       : [];
   });
-  return starts.filter(
-    ({ index, year }) => index === 0 || Number(year) % every === 0,
-  );
 }
 
 export function sweepDelay(index: number, count: number): number {
