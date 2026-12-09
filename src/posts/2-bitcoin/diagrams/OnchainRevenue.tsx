@@ -18,10 +18,10 @@ import {
 const PLOT_HEIGHT = 220;
 const SERIES = {
   subsidy: {
-    color: "currentColor",
-    tone: 0.3,
-    activeTone: 0.55,
-    text: "color-mix(in srgb, var(--color-ink-300) 30%, transparent)",
+    color: "var(--color-ink-50)",
+    tone: 1,
+    activeTone: 0.75,
+    text: "var(--color-ink-50)",
   },
   fee: {
     color: "var(--color-signal-500)",
@@ -234,7 +234,7 @@ function Column({
         />
       )}
       <div
-        className="chart-move absolute inset-x-0 bottom-0"
+        className="chart-move absolute left-0 -right-px bottom-0"
         style={{
           height: `${subsidyHeight * 100}%`,
           background: SERIES.subsidy.color,
@@ -243,7 +243,7 @@ function Column({
         }}
       />
       <div
-        className="chart-move absolute inset-x-0"
+        className="chart-move absolute left-0 -right-px"
         style={{
           bottom: `${subsidyHeight * 100}%`,
           height: `${feeHeight * 100}%`,

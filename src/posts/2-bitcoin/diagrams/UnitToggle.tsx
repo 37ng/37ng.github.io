@@ -4,10 +4,10 @@ export type Unit = "btc" | "usd";
 
 function unitMark(active: boolean): CSSProperties {
   return active
-    ? { color: "var(--color-ink-50)" }
+    ? { color: "var(--color-ink-400)" }
     : {
         color: "var(--color-ink-950)",
-        WebkitTextStroke: "1px var(--color-ink-50)",
+        WebkitTextStroke: "1px var(--color-ink-400)",
       };
 }
 
