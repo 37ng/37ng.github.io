@@ -26,12 +26,13 @@ import { PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
+const SUBSIDY_TONE = 0.6;
 const SERIES = {
   subsidy: {
     color: "currentColor",
-    tone: 0.3,
-    activeTone: 0.55,
-    text: "color-mix(in srgb, var(--color-ink-300) 30%, transparent)",
+    tone: SUBSIDY_TONE,
+    activeTone: SUBSIDY_TONE + 0.25,
+    text: `color-mix(in srgb, var(--color-ink-300) ${SUBSIDY_TONE * 100}%, transparent)`,
   },
   fee: {
     color: "var(--color-signal-500)",
@@ -77,6 +78,7 @@ export function OnchainRevenue({
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [pool, setPool] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const selected = cursor ?? bars.length - 1;
   const row = bars[selected];
@@ -166,7 +168,7 @@ export function OnchainRevenue({
         </div>
       </div>
 
-      <div className="mt-5 flex gap-2" onPointerLeave={() => setCursor(null)}>
+      <div className="mt-5 flex gap-2">
         <div
           className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
           style={{ height: PLOT_HEIGHT }}
@@ -242,6 +244,7 @@ export function OnchainRevenue({
                 index={index}
                 cursor={expanded ? selected : null}
                 selected={pool}
+                focus={pool ?? hovered}
                 unit={unit}
                 onCursor={setCursor}
                 onToggle={togglePool}
@@ -282,8 +285,10 @@ export function OnchainRevenue({
             <PoolLegend
               chart={chart}
               selected={pool}
+              focus={pool ?? hovered}
               row={poolRows[selected]}
               unit={unit}
+              onHover={setHovered}
               onToggle={togglePool}
               onClear={() => setPool(null)}
             />
@@ -299,6 +304,7 @@ export function OnchainRevenue({
         onClick={() => {
           setExpanded((open) => !open);
           setPool(null);
+          setHovered(null);
         }}
         aria-label={expanded ? "Show subsidy and fees" : "Split by pool"}
         title={expanded ? "subsidy + fees" : "split by pool"}
