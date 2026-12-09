@@ -110,7 +110,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, transaction fees stacked under block subsidy.`}
+          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, block subsidy with transaction fees stacked on top.`}
         >
           {ticks.map((tick) => (
             <div
@@ -213,18 +213,18 @@ function Column({
       <div
         className="chart-move absolute inset-x-0 bottom-0"
         style={{
-          height: `${feeHeight * 100}%`,
+          height: `${subsidyHeight * 100}%`,
           background: active ? "var(--color-signal-500)" : "currentColor",
+          opacity: SUBSIDY_TONE,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
       <div
         className="chart-move absolute inset-x-0"
         style={{
-          bottom: `${feeHeight * 100}%`,
-          height: `${subsidyHeight * 100}%`,
+          bottom: `${subsidyHeight * 100}%`,
+          height: `${feeHeight * 100}%`,
           background: active ? "var(--color-signal-500)" : "currentColor",
-          opacity: SUBSIDY_TONE,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
@@ -234,8 +234,8 @@ function Column({
 
 function Legend() {
   const items = [
-    { label: "tx fees", tone: 1 },
     { label: "block subsidy", tone: SUBSIDY_TONE },
+    { label: "tx fees", tone: 1 },
   ];
   return (
     <div className="mt-4 flex gap-4 font-mono text-[10px]">
