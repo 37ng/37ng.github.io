@@ -1,4 +1,5 @@
-import raw from "../data/mempool-space-by-month.json";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import priceRaw from "../data/price.json";
 import {
   axisMaxOf,
@@ -38,9 +39,16 @@ type Raw = Record<string, { pools: Record<string, number>; sum: number }>;
 
 const PRICE = priceRaw as Record<string, number>;
 
+export const ACCELERATOR_POOLS_PATH =
+  "../bitcoin-private-blockspace/data/mempool_space_by_month.json";
+
+const raw = JSON.parse(
+  readFileSync(resolve(process.cwd(), ACCELERATOR_POOLS_PATH), "utf8"),
+) as Raw;
+
 export type MonthRow = StackRow;
 
-export const MONTHS: MonthRow[] = Object.entries(raw as Raw)
+export const MONTHS: MonthRow[] = Object.entries(raw)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([month, row]) => ({
     key: month,

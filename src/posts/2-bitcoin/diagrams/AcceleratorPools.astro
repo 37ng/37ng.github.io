@@ -1,5 +1,11 @@
 ---
 import { AcceleratorPools } from "./AcceleratorPools";
+import { MONTHS, POOLS, yearTicks } from "../lib/accelerator-pools";
 ---
 
-<AcceleratorPools client:visible />
+<AcceleratorPools
+  client:visible
+  rows={MONTHS}
+  pools={POOLS}
+  years={yearTicks()}
+/>
