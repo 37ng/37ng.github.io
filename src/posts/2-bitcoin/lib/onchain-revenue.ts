@@ -133,11 +133,21 @@ export function formatDollars(usd: number): string {
 
 export { formatShare };
 
+export const MAX_YEAR_LABELS = 7;
+
 export function yearTicks(
   months: RevenueMonth[],
+  maxLabels: number = MAX_YEAR_LABELS,
 ): { index: number; year: string }[] {
-  return months.flatMap((row, index) => {
+  const starts = months.flatMap((row, index) => {
     const [year, month] = row.month.split("-");
     return month === "01" || index === 0 ? [{ index, year }] : [];
   });
+  const step = Math.max(1, Math.ceil(starts.length / maxLabels));
+  const firstYear = Number(starts[0]?.year ?? 0);
+  return starts.filter(({ year }) => (Number(year) - firstYear) % step === 0);
+}
+
+export function sweepDelay(index: number, count: number): number {
+  return Math.round(index * Math.min(6, 600 / Math.max(count, 1)));
 }

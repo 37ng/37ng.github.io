@@ -10,6 +10,7 @@ import {
   formatShare,
   inUnit,
   revenueBtc,
+  sweepDelay,
   yearTicks,
   type RevenueMonth,
   type Unit,
@@ -51,6 +52,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
   const ceiling = useMemo(() => axisMax(months, "total", unit), [months, unit]);
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
   const years = useMemo(() => yearTicks(months), [months]);
+  const firstPriced = months.find((month) => month.btcUsd !== null);
 
   const amount = revenueBtc(row, "total");
   const value = inUnit(amount, row, unit);
@@ -128,6 +130,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
                 key={month.month}
                 row={month}
                 index={index}
+                count={months.length}
                 unit={unit}
                 ceiling={ceiling}
                 active={cursor === index}
@@ -156,6 +159,9 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
       <div className="mt-4 font-mono text-[9px] opacity-70">
         calendar month (utc) by block time
         {unit === "usd" ? " · usd at the month's average price" : ""}
+        {unit === "usd" && firstPriced && firstPriced !== months[0]
+          ? `, from ${formatMonth(firstPriced.month)}`
+          : ""}
       </div>
     </figure>
   );
@@ -164,6 +170,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
 function Column({
   row,
   index,
+  count,
   unit,
   ceiling,
   active,
@@ -171,6 +178,7 @@ function Column({
 }: {
   row: RevenueMonth;
   index: number;
+  count: number;
   unit: Unit;
   ceiling: number;
   active: boolean;
@@ -180,7 +188,7 @@ function Column({
   const subsidy = inUnit(row.subsidyBtc, row, unit) ?? 0;
   const feeHeight = ceiling === 0 ? 0 : fee / ceiling;
   const subsidyHeight = ceiling === 0 ? 0 : subsidy / ceiling;
-  const sweep = `${index * 6}ms`;
+  const sweep = `${sweepDelay(index, count)}ms`;
 
   return (
     <div
@@ -200,7 +208,7 @@ function Column({
         />
       )}
       <div
-        className="chart-move absolute inset-x-px bottom-0"
+        className="chart-move absolute inset-x-0 bottom-0"
         style={{
           height: `${feeHeight * 100}%`,
           background: active ? "var(--color-signal-500)" : "currentColor",
@@ -208,7 +216,7 @@ function Column({
         }}
       />
       <div
-        className="chart-move absolute inset-x-px"
+        className="chart-move absolute inset-x-0"
         style={{
           bottom: `${feeHeight * 100}%`,
           height: `${subsidyHeight * 100}%`,

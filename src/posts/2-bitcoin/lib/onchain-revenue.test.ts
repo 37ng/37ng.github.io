@@ -9,6 +9,7 @@ import {
   formatDollars,
   inUnit,
   revenueBtc,
+  sweepDelay,
   toMonths,
   yearTicks,
   type SourcePayload,
@@ -95,6 +96,27 @@ test("year ticks mark the first month and every january", () => {
     { index: 0, year: "2023" },
     { index: 1, year: "2024" },
   ]);
+});
+
+test("a long history labels every few years, counted from the first", () => {
+  const payload: SourcePayload = {
+    source: "test",
+    months: Array.from({ length: 18 * 12 - 1 }, (_, i) => ({
+      month: `${2009 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`,
+      first_block: i,
+      last_block: i,
+      blocks: 1,
+      subsidy_sats: 0,
+      fee_sats: 0,
+    })),
+  };
+  const years = yearTicks(toMonths(payload, {})).map((tick) => tick.year);
+  assert.deepEqual(years, ["2009", "2012", "2015", "2018", "2021", "2024"]);
+});
+
+test("the bar sweep stays under a second however many bars there are", () => {
+  assert.equal(sweepDelay(10, 48), 60);
+  assert.ok(sweepDelay(214, 215) <= 600);
 });
 
 test("the readout number drops the unit mark the toggle already shows", () => {
