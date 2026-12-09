@@ -34,6 +34,7 @@ export interface PoolStackChartProps {
   describe: (unit: Unit) => string;
   allLabel?: string;
   rowNoun?: string;
+  idle?: "total" | "latest";
   footnote?: string;
 }
 
@@ -52,6 +53,7 @@ export function PoolStackChart({
   describe,
   allLabel = "all months",
   rowNoun = "month",
+  idle = "total",
   footnote,
 }: PoolStackChartProps) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -60,7 +62,8 @@ export function PoolStackChart({
   const [unit, setUnit] = useState<Unit>("btc");
 
   const focus = selected ?? hovered;
-  const row = cursor === null ? null : rows[cursor];
+  const shown = cursor ?? (idle === "latest" ? rows.length - 1 : null);
+  const row = shown === null ? null : rows[shown];
   const chart: Chart = { rows, pools, allLabel, rowNoun };
   const stacks = useMemo(
     () => rows.map((entry) => stackOf(entry, pools, unit)),
@@ -144,7 +147,7 @@ export function PoolStackChart({
                 count={rows.length}
                 ceiling={ceiling}
                 index={index}
-                cursor={cursor}
+                cursor={shown}
                 selected={selected}
                 focus={focus}
                 unit={unit}

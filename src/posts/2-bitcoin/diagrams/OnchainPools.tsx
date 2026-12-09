@@ -23,6 +23,7 @@ export function OnchainPools({
       years={years}
       allLabel="all time"
       rowNoun="bar"
+      idle="latest"
       footnote={`subsidy + tx fees · ${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`}
       describe={(unit) =>
         `Onchain miner revenue, block subsidy plus transaction fees, in ${unit === "btc" ? "BTC" : "US dollars"} per ${formatHeight(blocksPerBar)} blocks, stacked by the pool that mined them.`
