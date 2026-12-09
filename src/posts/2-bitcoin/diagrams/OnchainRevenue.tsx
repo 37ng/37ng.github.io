@@ -11,7 +11,6 @@ import {
   inUnit,
   revenueBtc,
   yearTicks,
-  type Mode,
   type RevenueMonth,
   type Unit,
 } from "../lib/onchain-revenue";
@@ -44,20 +43,16 @@ interface OnchainRevenueProps {
 }
 
 export function OnchainRevenue({ months }: OnchainRevenueProps) {
-  const [mode, setMode] = useState<Mode>("fee");
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
 
   const selected = cursor ?? months.length - 1;
   const row = months[selected];
-  const ceiling = useMemo(
-    () => axisMax(months, mode, unit),
-    [months, mode, unit],
-  );
+  const ceiling = useMemo(() => axisMax(months, "total", unit), [months, unit]);
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
   const years = useMemo(() => yearTicks(months), [months]);
 
-  const amount = revenueBtc(row, mode);
+  const amount = revenueBtc(row, "total");
   const value = inUnit(amount, row, unit);
 
   return (
@@ -78,9 +73,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           </div>
           <div className="font-mono text-[9px] whitespace-nowrap tabular-nums opacity-70">
             annualized {formatShare(annualizedShare(amount, row))} of supply
-            {mode === "fee"
-              ? ` · ${formatShare(feeShareOfRevenue(row))} of revenue`
-              : ""}
+            {` · fees ${formatShare(feeShareOfRevenue(row))} of revenue`}
           </div>
         </div>
         <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
@@ -91,7 +84,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
         </div>
       </div>
 
-      <ModeToggle mode={mode} onChange={setMode} />
+      <Legend />
 
       <div className="mt-3 flex gap-2" onPointerLeave={() => setCursor(null)}>
         <div
@@ -114,7 +107,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner revenue per month in ${unit === "btc" ? "BTC" : "US dollars"}, ${mode === "fee" ? "transaction fees only" : "transaction fees and block subsidy"}.`}
+          aria-label={`Onchain miner revenue per month in ${unit === "btc" ? "BTC" : "US dollars"}, transaction fees stacked under block subsidy.`}
         >
           {ticks.map((tick) => (
             <div
@@ -135,7 +128,6 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
                 key={month.month}
                 row={month}
                 index={index}
-                mode={mode}
                 unit={unit}
                 ceiling={ceiling}
                 active={cursor === index}
@@ -162,8 +154,8 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
       </div>
 
       <div className="mt-4 font-mono text-[9px] opacity-70">
-        calendar month (utc) by block time ·{" "}
-        {unit === "usd" ? "usd at the month's average price" : ""}
+        calendar month (utc) by block time
+        {unit === "usd" ? " · usd at the month's average price" : ""}
       </div>
     </figure>
   );
@@ -172,7 +164,6 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
 function Column({
   row,
   index,
-  mode,
   unit,
   ceiling,
   active,
@@ -180,15 +171,13 @@ function Column({
 }: {
   row: RevenueMonth;
   index: number;
-  mode: Mode;
   unit: Unit;
   ceiling: number;
   active: boolean;
   onCursor: (index: number) => void;
 }) {
   const fee = inUnit(row.feeBtc, row, unit) ?? 0;
-  const subsidy =
-    mode === "total" ? (inUnit(row.subsidyBtc, row, unit) ?? 0) : 0;
+  const subsidy = inUnit(row.subsidyBtc, row, unit) ?? 0;
   const feeHeight = ceiling === 0 ? 0 : fee / ceiling;
   const subsidyHeight = ceiling === 0 ? 0 : subsidy / ceiling;
   const sweep = `${index * 6}ms`;
@@ -232,42 +221,22 @@ function Column({
   );
 }
 
-function ModeToggle({
-  mode,
-  onChange,
-}: {
-  mode: Mode;
-  onChange: (mode: Mode) => void;
-}) {
-  const options: { id: Mode; label: string }[] = [
-    { id: "fee", label: "tx fees" },
-    { id: "total", label: "tx fees + subsidy" },
+function Legend() {
+  const items = [
+    { label: "tx fees", tone: 1 },
+    { label: "block subsidy", tone: SUBSIDY_TONE },
   ];
   return (
-    <div
-      className="mt-4 flex gap-4 font-mono text-[10px]"
-      role="group"
-      aria-label="Revenue shown"
-    >
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          aria-pressed={mode === option.id}
-          onClick={() => onChange(option.id)}
-          className="flex cursor-pointer items-baseline gap-1.5"
-          style={{ opacity: mode === option.id ? 1 : 0.45 }}
-        >
+    <div className="mt-4 flex gap-4 font-mono text-[10px]">
+      {items.map((item) => (
+        <span key={item.label} className="flex items-baseline gap-1.5">
           <span
             className="h-2 w-2 shrink-0 translate-y-[-1px]"
-            style={{
-              background: "currentColor",
-              opacity: option.id === "fee" ? 1 : SUBSIDY_TONE,
-            }}
+            style={{ background: "currentColor", opacity: item.tone }}
             aria-hidden="true"
           />
-          {option.label}
-        </button>
+          {item.label}
+        </span>
       ))}
     </div>
   );
