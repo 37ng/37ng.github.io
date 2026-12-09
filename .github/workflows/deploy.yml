@@ -31,7 +31,9 @@ jobs:
         with:
           repository: 37ng/bitcoin-private-blockspace
           path: bitcoin-private-blockspace
-          sparse-checkout: data
+          sparse-checkout: |
+            data
+            chain/onchain
 
       - name: Setup Node
         uses: actions/setup-node@v5
