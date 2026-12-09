@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { UnitToggle } from "./UnitToggle";
-import { sweepDelay } from "../lib/onchain-revenue";
+import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
 import {
   amountOf,
   axisMaxOf,
@@ -14,6 +14,7 @@ import {
   position,
   shareOfMonth,
   stackOf,
+  toBtc,
   totalOf,
   unitMark,
   type PoolSeries,
@@ -111,7 +112,7 @@ export function PoolStackChart({
               className="chart-move absolute right-0 translate-y-1/2 opacity-55"
               style={{ bottom: `${position(tick, ceiling) * 100}%` }}
             >
-              {formatValue(tick, unit)}
+              {formatAxis(unit === "btc" ? toBtc(tick) : tick, unit)}
             </span>
           ))}
         </div>
