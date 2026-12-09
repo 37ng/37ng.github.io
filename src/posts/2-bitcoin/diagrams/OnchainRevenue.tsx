@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { formatHeight } from "../lib/bitcoin-timeline";
+import { BLOCKS_PER_HALVING, formatHeight } from "../lib/bitcoin-timeline";
 import {
   annualizedShare,
   axisMax,
@@ -179,7 +179,8 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
       </div>
 
       <div className="mt-4 font-mono text-[9px] opacity-70">
-        {formatHeight(blocksPerBar)} blocks (~1 month) per bar
+        {formatHeight(blocksPerBar)} blocks (~1 month, 1/
+        {BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar
         {unit === "usd"
           ? " · usd at the average price of the bar's first month"
           : ""}
