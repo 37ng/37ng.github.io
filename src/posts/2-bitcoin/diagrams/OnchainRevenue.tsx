@@ -1,23 +1,34 @@
 import { useMemo, useState } from "react";
-import { formatHeight } from "../lib/bitcoin-timeline";
+import { UnitToggle } from "./UnitToggle";
+import { BLOCKS_PER_HALVING, formatHeight } from "../lib/bitcoin-timeline";
 import {
   annualizedShare,
   axisMax,
   axisTicks,
-  feeShareOfRevenue,
   formatAmount,
   formatAxis,
   formatShare,
   inUnit,
-  revenueBtc,
   sweepDelay,
   yearTicks,
-  type RevenueMonth,
+  type RevenueBar,
   type Unit,
 } from "../lib/onchain-revenue";
 
 const PLOT_HEIGHT = 220;
-const SUBSIDY_TONE = 0.3;
+const SERIES = {
+  subsidy: {
+    color: "currentColor",
+    tone: 0.3,
+    activeTone: 0.55,
+    text: "color-mix(in srgb, var(--color-ink-300) 30%, transparent)",
+  },
+  fee: {
+    color: "var(--color-signal-500)",
+    tone: 1,
+    text: "var(--color-signal-500)",
+  },
+};
 
 const MONTH_NAMES = [
   "jan",
@@ -40,42 +51,58 @@ function formatMonth(month: string): string {
 }
 
 interface OnchainRevenueProps {
-  months: RevenueMonth[];
+  bars: RevenueBar[];
+  blocksPerBar: number;
 }
 
-export function OnchainRevenue({ months }: OnchainRevenueProps) {
+export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
 
-  const selected = cursor ?? months.length - 1;
-  const row = months[selected];
-  const ceiling = useMemo(() => axisMax(months, "total", unit), [months, unit]);
+  const selected = cursor ?? bars.length - 1;
+  const row = bars[selected];
+  const ceiling = useMemo(() => axisMax(bars, "total", unit), [bars, unit]);
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
-  const years = useMemo(() => yearTicks(months), [months]);
-  const firstPriced = months.find((month) => month.btcUsd !== null);
+  const years = useMemo(() => yearTicks(bars), [bars]);
+  const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
-  const amount = revenueBtc(row, "total");
-  const value = inUnit(amount, row, unit);
+  const parts = [
+    { label: "subsidy", btc: row.subsidyBtc, series: SERIES.subsidy },
+    { label: "fees", btc: row.feeBtc, series: SERIES.fee },
+  ];
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <span className="text-signal-500">BTC miner revenue, onchain</span>
         <span className="whitespace-nowrap tabular-nums">
-          {formatMonth(months[0].month)} —{" "}
-          {formatMonth(months[months.length - 1].month)}
+          {formatMonth(bars[0].month)} —{" "}
+          {formatMonth(bars[bars.length - 1].endMonth)}
         </span>
       </div>
 
       <div className="mt-4 flex items-end justify-between gap-4">
-        <div>
-          <div className="font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
             <UnitToggle unit={unit} onChange={setUnit} />
-            <span className="ml-3">{formatAmount(value, unit)}</span>
+            {parts.map((part, index) => (
+              <span
+                key={part.label}
+                className="inline-flex items-baseline whitespace-nowrap"
+              >
+                {index > 0 && <span className="mr-3 opacity-35">+</span>}
+                <span
+                  aria-label={part.label}
+                  style={{ color: part.series.text }}
+                >
+                  {formatAmount(inUnit(part.btc, row, unit), unit)}
+                </span>
+              </span>
+            ))}
           </div>
-          <div className="font-mono text-[9px] whitespace-nowrap tabular-nums opacity-70">
-            annualized {formatShare(annualizedShare(amount, row))} of supply
-            {` · fees ${formatShare(feeShareOfRevenue(row))} of revenue`}
+          <div className="font-mono text-[9px] tabular-nums opacity-70">
+            {formatShare(annualizedShare(row.subsidyBtc + row.feeBtc, row))} of
+            btc in circulation, annualized
           </div>
         </div>
         <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
@@ -109,7 +136,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner revenue per month in ${unit === "btc" ? "BTC" : "US dollars"}, transaction fees stacked under block subsidy.`}
+          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, block subsidy with transaction fees stacked on top.`}
         >
           {ticks.map((tick) => (
             <div
@@ -125,15 +152,15 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           ))}
 
           <div className="absolute inset-0 flex">
-            {months.map((month, index) => (
+            {bars.map((bar, index) => (
               <Column
-                key={month.month}
-                row={month}
+                key={bar.firstBlock}
+                row={bar}
                 index={index}
-                count={months.length}
+                count={bars.length}
                 unit={unit}
                 ceiling={ceiling}
-                active={cursor === index}
+                active={selected === index}
                 onCursor={setCursor}
               />
             ))}
@@ -148,7 +175,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
             <span
               key={`${year}-${index}`}
               className="absolute opacity-60"
-              style={{ left: `${(index / months.length) * 100}%` }}
+              style={{ left: `${(index / bars.length) * 100}%` }}
             >
               {year}
             </span>
@@ -156,13 +183,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
         </div>
       </div>
 
-      <div className="mt-4 font-mono text-[9px] opacity-70">
-        calendar month (utc) by block time
-        {unit === "usd" ? " · usd at the month's average price" : ""}
-        {unit === "usd" && firstPriced && firstPriced !== months[0]
-          ? `, from ${formatMonth(firstPriced.month)}`
-          : ""}
-      </div>
+      <div className="mt-4 font-mono text-[9px] opacity-70">{footnote}</div>
     </figure>
   );
 }
@@ -176,7 +197,7 @@ function Column({
   active,
   onCursor,
 }: {
-  row: RevenueMonth;
+  row: RevenueBar;
   index: number;
   count: number;
   unit: Unit;
@@ -199,10 +220,7 @@ function Column({
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              "color-mix(in srgb, var(--color-signal-500) 9%, transparent)",
-            boxShadow:
-              "inset 1px 0 0 0 var(--color-signal-500), inset -1px 0 0 0 var(--color-signal-500)",
+            background: "color-mix(in srgb, currentColor 8%, transparent)",
           }}
           aria-hidden="true"
         />
@@ -210,18 +228,18 @@ function Column({
       <div
         className="chart-move absolute inset-x-0 bottom-0"
         style={{
-          height: `${feeHeight * 100}%`,
-          background: active ? "var(--color-signal-500)" : "currentColor",
+          height: `${subsidyHeight * 100}%`,
+          background: SERIES.subsidy.color,
+          opacity: active ? SERIES.subsidy.activeTone : SERIES.subsidy.tone,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
       <div
         className="chart-move absolute inset-x-0"
         style={{
-          bottom: `${feeHeight * 100}%`,
-          height: `${subsidyHeight * 100}%`,
-          background: active ? "var(--color-signal-500)" : "currentColor",
-          opacity: SUBSIDY_TONE,
+          bottom: `${subsidyHeight * 100}%`,
+          height: `${feeHeight * 100}%`,
+          background: active ? "var(--color-signal-600)" : SERIES.fee.color,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
@@ -231,8 +249,8 @@ function Column({
 
 function Legend() {
   const items = [
-    { label: "tx fees", tone: 1 },
-    { label: "block subsidy", tone: SUBSIDY_TONE },
+    { label: "block subsidy", series: SERIES.subsidy },
+    { label: "tx fees", series: SERIES.fee },
   ];
   return (
     <div className="mt-4 flex gap-4 font-mono text-[10px]">
@@ -240,34 +258,16 @@ function Legend() {
         <span key={item.label} className="flex items-baseline gap-1.5">
           <span
             className="h-2 w-2 shrink-0 translate-y-[-1px]"
-            style={{ background: "currentColor", opacity: item.tone }}
+            style={{
+              background: item.series.color,
+              opacity: item.series.tone,
+            }}
             aria-hidden="true"
           />
           {item.label}
         </span>
       ))}
     </div>
-  );
-}
-
-function UnitToggle({
-  unit,
-  onChange,
-}: {
-  unit: Unit;
-  onChange: (unit: Unit) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(unit === "btc" ? "usd" : "btc")}
-      aria-label={`Showing ${unit === "btc" ? "BTC" : "US dollars"}, switch to ${unit === "btc" ? "US dollars" : "BTC"}`}
-      className="mr-4 inline-flex cursor-pointer items-baseline gap-0.5 font-mono text-[1em] font-normal"
-    >
-      <span style={{ opacity: unit === "btc" ? 1 : 0.35 }}>₿</span>
-      <span className="opacity-35">/</span>
-      <span style={{ opacity: unit === "usd" ? 1 : 0.35 }}>$</span>
-    </button>
   );
 }
 

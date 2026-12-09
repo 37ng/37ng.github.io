@@ -2,7 +2,7 @@
 import { OnchainRevenue } from "./OnchainRevenue";
 import { loadOnchainRevenue } from "../lib/onchain-revenue-source";
 
-const { months } = loadOnchainRevenue();
+const { bars, blocksPerBar } = loadOnchainRevenue();
 ---
 
-<OnchainRevenue client:visible months={months} />
+<OnchainRevenue client:visible bars={bars} blocksPerBar={blocksPerBar} />

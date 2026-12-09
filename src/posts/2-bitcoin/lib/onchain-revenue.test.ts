@@ -10,28 +10,31 @@ import {
   inUnit,
   revenueBtc,
   sweepDelay,
-  toMonths,
+  toBars,
   yearTicks,
   type SourcePayload,
 } from "./onchain-revenue.ts";
 
 const PAYLOAD: SourcePayload = {
   source: "test",
-  months: [
+  bar_blocks: 4375,
+  bars: [
     {
-      month: "2024-01",
-      first_block: 823786,
-      last_block: 828307,
-      blocks: 4522,
-      subsidy_sats: 4522 * 625_000_000,
+      first_block: 822500,
+      last_block: 826874,
+      blocks: 4375,
+      first_time: Date.UTC(2024, 0, 2) / 1000,
+      last_time: Date.UTC(2024, 0, 31) / 1000,
+      subsidy_sats: 4375 * 625_000_000,
       fee_sats: 310_355_110_000,
     },
     {
-      month: "2023-12",
-      first_block: 819187,
-      last_block: 823785,
-      blocks: 4599,
-      subsidy_sats: 4599 * 625_000_000,
+      first_block: 818125,
+      last_block: 822499,
+      blocks: 4375,
+      first_time: Date.UTC(2023, 11, 2) / 1000,
+      last_time: Date.UTC(2024, 0, 1) / 1000,
+      subsidy_sats: 4375 * 625_000_000,
       fee_sats: 791_371_170_000,
     },
   ],
@@ -39,33 +42,38 @@ const PAYLOAD: SourcePayload = {
 
 const PRICE = { "2023-12": 42_000 };
 
-test("months come out sorted, in BTC, with the month's price or null", () => {
-  const months = toMonths(PAYLOAD, PRICE);
+test("bars come out sorted by height, in BTC, with their month's price or null", () => {
+  const bars = toBars(PAYLOAD, PRICE);
   assert.deepEqual(
-    months.map((row) => row.month),
+    bars.map((row) => row.firstBlock),
+    [818125, 822500],
+  );
+  assert.deepEqual(
+    bars.map((row) => row.month),
     ["2023-12", "2024-01"],
   );
-  assert.equal(months[0].feeBtc, 7913.7117);
-  assert.equal(months[0].subsidyBtc, 4599 * 6.25);
-  assert.equal(months[0].btcUsd, 42_000);
-  assert.equal(months[1].btcUsd, null);
+  assert.equal(bars[0].endMonth, "2024-01");
+  assert.equal(bars[0].feeBtc, 7913.7117);
+  assert.equal(bars[0].subsidyBtc, 4375 * 6.25);
+  assert.equal(bars[0].btcUsd, 42_000);
+  assert.equal(bars[1].btcUsd, null);
 });
 
 test("fee mode leaves the subsidy out, total mode adds it", () => {
-  const [row] = toMonths(PAYLOAD, PRICE);
+  const [row] = toBars(PAYLOAD, PRICE);
   assert.equal(revenueBtc(row, "fee"), row.feeBtc);
   assert.equal(revenueBtc(row, "total"), row.feeBtc + row.subsidyBtc);
 });
 
 test("usd needs a price; without one the value is unknown, not zero", () => {
-  const [priced, unpriced] = toMonths(PAYLOAD, PRICE);
+  const [priced, unpriced] = toBars(PAYLOAD, PRICE);
   assert.equal(inUnit(2, priced, "usd"), 84_000);
   assert.equal(inUnit(2, unpriced, "usd"), null);
   assert.equal(inUnit(2, unpriced, "btc"), 2);
 });
 
-test("annualized share scales by blocks mined, so a partial month is fair", () => {
-  const [row] = toMonths(PAYLOAD, PRICE);
+test("annualized share scales by blocks mined, so a short bar is fair", () => {
+  const [row] = toBars(PAYLOAD, PRICE);
   const expected =
     ((row.feeBtc * BLOCKS_PER_YEAR) /
       row.blocks /
@@ -77,7 +85,7 @@ test("annualized share scales by blocks mined, so a partial month is fair", () =
 });
 
 test("fee share of revenue is fees over fees plus subsidy", () => {
-  const [row] = toMonths(PAYLOAD, PRICE);
+  const [row] = toBars(PAYLOAD, PRICE);
   assert.equal(
     feeShareOfRevenue(row),
     (row.feeBtc / (row.feeBtc + row.subsidyBtc)) * 100,
@@ -85,33 +93,35 @@ test("fee share of revenue is fees over fees plus subsidy", () => {
 });
 
 test("the axis tops the tallest bar on a round step", () => {
-  const months = toMonths(PAYLOAD, PRICE);
-  assert.equal(axisMax(months, "fee", "btc"), 8000);
-  assert.ok(axisMax(months, "total", "btc") >= 7913.7117 + 4599 * 6.25);
+  const bars = toBars(PAYLOAD, PRICE);
+  assert.equal(axisMax(bars, "fee", "btc"), 8000);
+  assert.ok(axisMax(bars, "total", "btc") >= 7913.7117 + 4375 * 6.25);
 });
 
-test("year ticks mark the first month and every january", () => {
-  const months = toMonths(PAYLOAD, PRICE);
-  assert.deepEqual(yearTicks(months), [
+test("year ticks mark the first bar and each bar that starts a new year", () => {
+  const bars = toBars(PAYLOAD, PRICE);
+  assert.deepEqual(yearTicks(bars), [
     { index: 0, year: "2023" },
     { index: 1, year: "2024" },
   ]);
 });
 
-test("a long history labels every few years, counted from the first", () => {
+test("a long history labels the first year and every fourth, on the halving years", () => {
   const payload: SourcePayload = {
     source: "test",
-    months: Array.from({ length: 18 * 12 - 1 }, (_, i) => ({
-      month: `${2009 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`,
+    bar_blocks: 1,
+    bars: Array.from({ length: 18 * 12 - 1 }, (_, i) => ({
       first_block: i,
       last_block: i,
+      first_time: Date.UTC(2009, i, 15) / 1000,
+      last_time: Date.UTC(2009, i, 16) / 1000,
       blocks: 1,
       subsidy_sats: 0,
       fee_sats: 0,
     })),
   };
-  const years = yearTicks(toMonths(payload, {})).map((tick) => tick.year);
-  assert.deepEqual(years, ["2009", "2012", "2015", "2018", "2021", "2024"]);
+  const years = yearTicks(toBars(payload, {})).map((tick) => tick.year);
+  assert.deepEqual(years, ["2009", "2012", "2016", "2020", "2024"]);
 });
 
 test("the bar sweep stays under a second however many bars there are", () => {
