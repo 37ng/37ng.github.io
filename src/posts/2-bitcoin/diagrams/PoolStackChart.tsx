@@ -382,7 +382,6 @@ function LegendItem({
   const paid = row === null ? undefined : amountOf(row, pool.id, unit);
   const absent = row !== null && paid === undefined;
   const value = row ? (paid ?? 0) : poolTotal(pool, unit);
-  const sats = row ? (row.pools[pool.id] ?? 0) : pool.total;
   const share = row
     ? shareOfMonth(row, pool.id, unit)
     : lifetimeShareOf(chart.rows, pool, unit);
@@ -397,7 +396,7 @@ function LegendItem({
         onFocus={() => onHover(pool.id)}
         onBlur={() => onHover(null)}
         onClick={() => onToggle(pool.id)}
-        title={`${pool.id} · ${sats.toLocaleString()} sats · ${formatShare(share)}`}
+        title={`${pool.id} · ${formatValue(value, unit)} ${unitMark(unit)} · ${formatShare(share)}`}
         className="flex w-full cursor-pointer items-baseline gap-2 py-0.5 text-left"
         style={{ opacity: dim ? 0.35 : 1, transition: "opacity 140ms linear" }}
       >
