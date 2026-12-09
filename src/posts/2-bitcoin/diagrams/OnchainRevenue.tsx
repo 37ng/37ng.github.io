@@ -149,6 +149,7 @@ export function OnchainRevenue({
             {formatShare(annualizedShare(row.subsidyBtc + row.feeBtc, row))} of
             btc in circulation, annualized
           </div>
+          <div className="font-mono text-[9px] opacity-70">{footnote}</div>
         </div>
         <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
           <div>{formatMonth(row.month)}</div>
@@ -266,19 +267,27 @@ export function OnchainRevenue({
           setPool(null);
           setHovered(null);
         }}
-        className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-ink-700 pt-2 font-mono text-[9px] uppercase opacity-70 hover:opacity-100"
+        aria-label={expanded ? "Show subsidy and fees" : "Split by pool"}
+        title={expanded ? "subsidy + fees" : "split by pool"}
+        className="-mb-4 mt-4 flex w-full cursor-pointer justify-center py-1 opacity-60 hover:opacity-100"
       >
-        {expanded ? "subsidy + fees" : "split by pool"}
-        <span
+        <svg
+          viewBox="0 0 28 14"
+          width="28"
+          height="14"
           aria-hidden="true"
-          className="inline-block transition-transform"
+          className="transition-transform"
           style={{ transform: expanded ? "rotate(180deg)" : undefined }}
         >
-          ▾
-        </span>
+          <polyline
+            points="1,1 14,13 27,1"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
       </button>
-
-      <div className="mt-4 font-mono text-[9px] opacity-70">{footnote}</div>
     </figure>
   );
 }
