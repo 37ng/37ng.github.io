@@ -92,14 +92,6 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
               >
                 {index > 0 && <span className="mr-3 opacity-35">+</span>}
                 <span
-                  className="mr-1.5 h-2.5 w-2.5 shrink-0 self-center"
-                  style={{
-                    background: part.series.color,
-                    opacity: part.series.tone,
-                  }}
-                  aria-hidden="true"
-                />
-                <span
                   aria-label={part.label}
                   style={{ color: part.series.text }}
                 >
