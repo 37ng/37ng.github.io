@@ -16,8 +16,8 @@ import {
 
 const PLOT_HEIGHT = 220;
 const SERIES = {
-  subsidy: { color: "currentColor", tone: 0.3, activeTone: 0.55 },
-  fee: { color: "var(--color-signal-500)", tone: 1 },
+  subsidy: { color: "currentColor", tone: 0.3, activeTone: 0.55, text: "" },
+  fee: { color: "var(--color-signal-500)", tone: 1, text: "text-signal-500" },
 };
 
 const MONTH_NAMES = [
@@ -89,7 +89,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
                   }}
                   aria-hidden="true"
                 />
-                <span aria-label={part.label}>
+                <span aria-label={part.label} className={part.series.text}>
                   {formatAmount(inUnit(part.btc, row, unit), unit)}
                 </span>
               </span>
