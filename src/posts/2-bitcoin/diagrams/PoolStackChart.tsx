@@ -57,11 +57,9 @@ export function PoolStackChart({
   footnote,
 }: PoolStackChartProps) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [unit, setUnit] = useState<Unit>("btc");
 
-  const focus = selected ?? hovered;
   const shown = cursor ?? (idle === "latest" ? rows.length - 1 : null);
   const row = shown === null ? null : rows[shown];
   const chart: Chart = { rows, pools, allLabel, rowNoun };
@@ -97,13 +95,7 @@ export function PoolStackChart({
         onUnit={setUnit}
       />
 
-      <div
-        className="mt-5 flex gap-2"
-        onPointerLeave={() => {
-          setCursor(null);
-          setHovered(null);
-        }}
-      >
+      <div className="mt-5 flex gap-2" onPointerLeave={() => setCursor(null)}>
         <div
           className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
           style={{ height: PLOT_HEIGHT }}
@@ -149,10 +141,8 @@ export function PoolStackChart({
                 index={index}
                 cursor={shown}
                 selected={selected}
-                focus={focus}
                 unit={unit}
                 onCursor={setCursor}
-                onHover={setHovered}
                 onToggle={toggle}
               />
             ))}
@@ -178,10 +168,8 @@ export function PoolStackChart({
       <PoolLegend
         chart={chart}
         selected={selected}
-        focus={focus}
         row={row}
         unit={unit}
-        onHover={setHovered}
         onToggle={toggle}
         onClear={() => setSelected(null)}
       />
@@ -200,10 +188,8 @@ export function PoolColumn({
   index,
   cursor,
   selected,
-  focus,
   unit,
   onCursor,
-  onHover,
   onToggle,
 }: {
   stack: Segment[];
@@ -212,10 +198,8 @@ export function PoolColumn({
   index: number;
   cursor: number | null;
   selected: string | null;
-  focus: string | null;
   unit: Unit;
   onCursor: (index: number) => void;
-  onHover: (id: string | null) => void;
   onToggle: (id: string) => void;
 }) {
   return (
@@ -244,17 +228,12 @@ export function PoolColumn({
             key={segment.pool.id}
             className={`chart-move absolute ${count > GAPLESS_ABOVE ? "inset-x-0" : "inset-x-px"}`}
             title={`${segment.pool.id} · ${formatValue(segment.value, unit)} ${unitMark(unit)}`}
-            onPointerEnter={() => onHover(segment.pool.id)}
             onClick={() => onToggle(segment.pool.id)}
             style={{
               background: segment.pool.color,
               bottom: `${bottom * 100}%`,
               height: `${(top - bottom) * 100}%`,
-              opacity: gone
-                ? 0
-                : !focus || focus === segment.pool.id
-                  ? 1
-                  : 0.12,
+              opacity: gone ? 0 : 1,
               pointerEvents: gone ? "none" : undefined,
               transitionDelay: `${sweep}, ${sweep}, 0ms`,
             }}
@@ -322,24 +301,20 @@ function Readout({
 export function PoolLegend({
   chart,
   selected,
-  focus,
   row,
   unit,
-  onHover,
   onToggle,
   onClear,
 }: {
   chart: Chart;
   selected: string | null;
-  focus: string | null;
   row: StackRow | null;
   unit: Unit;
-  onHover: (id: string | null) => void;
   onToggle: (id: string) => void;
   onClear: () => void;
 }) {
   return (
-    <div className="mt-5" onPointerLeave={() => onHover(null)}>
+    <div className="mt-5">
       <div className="flex h-[1.2em] items-baseline justify-end font-mono text-[9px] leading-[1.2em]">
         {selected && (
           <button
@@ -359,10 +334,8 @@ export function PoolLegend({
             chart={chart}
             pool={pool}
             selected={selected}
-            focus={focus}
             row={row}
             unit={unit}
-            onHover={onHover}
             onToggle={onToggle}
           />
         ))}
@@ -375,19 +348,15 @@ function LegendItem({
   chart,
   pool,
   selected,
-  focus,
   row,
   unit,
-  onHover,
   onToggle,
 }: {
   chart: Chart;
   pool: PoolSeries;
   selected: string | null;
-  focus: string | null;
   row: StackRow | null;
   unit: Unit;
-  onHover: (id: string | null) => void;
   onToggle: (id: string) => void;
 }) {
   const paid = row === null ? undefined : amountOf(row, pool.id, unit);
@@ -397,16 +366,13 @@ function LegendItem({
   const share = row
     ? shareOfMonth(row, pool.id, unit)
     : lifetimeShareOf(chart.rows, pool, unit);
-  const dim = focus !== null && focus !== pool.id;
+  const dim = selected !== null && selected !== pool.id;
 
   return (
     <li>
       <button
         type="button"
         aria-pressed={selected === pool.id}
-        onPointerEnter={() => onHover(pool.id)}
-        onFocus={() => onHover(pool.id)}
-        onBlur={() => onHover(null)}
         onClick={() => onToggle(pool.id)}
         title={`${pool.id} · ${sats.toLocaleString()} sats · ${formatShare(share)}`}
         className="flex w-full cursor-pointer items-baseline gap-2 py-0.5 text-left"

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { UnitToggle } from "./UnitToggle";
 import { BLOCKS_PER_HALVING, formatHeight } from "../lib/bitcoin-timeline";
 import {
@@ -25,6 +25,7 @@ import {
 import { PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
+const SWAP_MS = 360;
 const SERIES = {
   subsidy: {
     color: "currentColor",
@@ -76,11 +77,9 @@ export function OnchainRevenue({
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [pool, setPool] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
 
   const selected = cursor ?? bars.length - 1;
   const row = bars[selected];
-  const focus = pool ?? hovered;
   const chart: Chart = {
     rows: poolRows,
     pools,
@@ -91,11 +90,12 @@ export function OnchainRevenue({
     () => poolRows.map((entry) => stackOf(entry, pools, unit)),
     [poolRows, pools, unit],
   );
-  const ceiling = useMemo(
-    () =>
-      expanded ? axisMaxOf(poolRows, pool, unit) : axisMax(bars, "total", unit),
-    [expanded, poolRows, pool, bars, unit],
+  const barCeiling = useMemo(() => axisMax(bars, "total", unit), [bars, unit]);
+  const poolCeiling = useMemo(
+    () => axisMaxOf(poolRows, pool, unit),
+    [poolRows, pool, unit],
   );
+  const ceiling = expanded ? poolCeiling : barCeiling;
   const ticks = useMemo(
     () => (expanded ? poolAxisTicks(ceiling) : axisTicks(ceiling)),
     [expanded, ceiling],
@@ -104,10 +104,17 @@ export function OnchainRevenue({
     formatAxis(expanded && unit === "btc" ? toBtc(tick) : tick, unit);
   const togglePool = (id: string) =>
     setPool((current) => (current === id ? null : id));
-  const leave = () => {
-    setCursor(null);
-    setHovered(null);
-  };
+  const legendRef = useRef<HTMLDivElement>(null);
+  const [legendHeight, setLegendHeight] = useState<number | undefined>();
+  useLayoutEffect(() => {
+    const node = legendRef.current;
+    if (!node) return;
+    const measure = () => setLegendHeight(node.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [expanded]);
   const years = useMemo(() => yearTicks(bars), [bars]);
   const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
@@ -159,7 +166,7 @@ export function OnchainRevenue({
         </div>
       </div>
 
-      <div className="mt-5 flex gap-2" onPointerLeave={leave}>
+      <div className="mt-5 flex gap-2" onPointerLeave={() => setCursor(null)}>
         <div
           className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
           style={{ height: PLOT_HEIGHT }}
@@ -195,36 +202,51 @@ export function OnchainRevenue({
             />
           ))}
 
-          <div className="absolute inset-0 flex">
-            {expanded
-              ? poolRows.map((entry, index) => (
-                  <PoolColumn
-                    key={entry.key}
-                    stack={stacks[index]}
-                    count={poolRows.length}
-                    ceiling={ceiling}
-                    index={index}
-                    cursor={selected}
-                    selected={pool}
-                    focus={focus}
-                    unit={unit}
-                    onCursor={setCursor}
-                    onHover={setHovered}
-                    onToggle={togglePool}
-                  />
-                ))
-              : bars.map((bar, index) => (
-                  <Column
-                    key={bar.firstBlock}
-                    row={bar}
-                    index={index}
-                    count={bars.length}
-                    unit={unit}
-                    ceiling={ceiling}
-                    active={selected === index}
-                    onCursor={setCursor}
-                  />
-                ))}
+          <div
+            className="absolute inset-0 flex"
+            style={{
+              opacity: expanded ? 0 : 1,
+              pointerEvents: expanded ? "none" : undefined,
+              transition: `opacity ${SWAP_MS}ms ease`,
+            }}
+            aria-hidden={expanded}
+          >
+            {bars.map((bar, index) => (
+              <Column
+                key={bar.firstBlock}
+                row={bar}
+                index={index}
+                count={bars.length}
+                unit={unit}
+                ceiling={barCeiling}
+                active={!expanded && selected === index}
+                onCursor={setCursor}
+              />
+            ))}
+          </div>
+          <div
+            className="absolute inset-0 flex"
+            style={{
+              opacity: expanded ? 1 : 0,
+              pointerEvents: expanded ? undefined : "none",
+              transition: `opacity ${SWAP_MS}ms ease`,
+            }}
+            aria-hidden={!expanded}
+          >
+            {poolRows.map((entry, index) => (
+              <PoolColumn
+                key={entry.key}
+                stack={stacks[index]}
+                count={poolRows.length}
+                ceiling={poolCeiling}
+                index={index}
+                cursor={expanded ? selected : null}
+                selected={pool}
+                unit={unit}
+                onCursor={setCursor}
+                onToggle={togglePool}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -244,20 +266,32 @@ export function OnchainRevenue({
         </div>
       </div>
 
-      {expanded ? (
-        <PoolLegend
-          chart={chart}
-          selected={pool}
-          focus={focus}
-          row={poolRows[selected]}
-          unit={unit}
-          onHover={setHovered}
-          onToggle={togglePool}
-          onClear={() => setPool(null)}
-        />
-      ) : (
-        <Legend />
-      )}
+      <div
+        className="overflow-hidden"
+        style={{
+          height: legendHeight,
+          transition: `height ${SWAP_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`,
+        }}
+      >
+        <div
+          ref={legendRef}
+          key={expanded ? "pools" : "parts"}
+          className="legend-swap flow-root"
+        >
+          {expanded ? (
+            <PoolLegend
+              chart={chart}
+              selected={pool}
+              row={poolRows[selected]}
+              unit={unit}
+              onToggle={togglePool}
+              onClear={() => setPool(null)}
+            />
+          ) : (
+            <Legend />
+          )}
+        </div>
+      </div>
 
       <button
         type="button"
@@ -265,7 +299,6 @@ export function OnchainRevenue({
         onClick={() => {
           setExpanded((open) => !open);
           setPool(null);
-          setHovered(null);
         }}
         aria-label={expanded ? "Show subsidy and fees" : "Split by pool"}
         title={expanded ? "subsidy + fees" : "split by pool"}
