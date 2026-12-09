@@ -90,13 +90,8 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
             ))}
           </div>
           <div className="font-mono text-[9px] tabular-nums opacity-70">
-            {parts
-              .map(
-                (part) =>
-                  `${part.label} ${formatShare(annualizedShare(part.btc, row))}`,
-              )
-              .join(" · ")}{" "}
-            of btc in circulation, annualized
+            {formatShare(annualizedShare(row.subsidyBtc + row.feeBtc, row))} of
+            btc in circulation, annualized
           </div>
         </div>
         <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
