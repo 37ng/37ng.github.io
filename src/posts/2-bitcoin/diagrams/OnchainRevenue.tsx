@@ -77,6 +77,7 @@ export function OnchainRevenue({
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [pool, setPool] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const selected = cursor ?? bars.length - 1;
   const row = bars[selected];
@@ -242,6 +243,7 @@ export function OnchainRevenue({
                 index={index}
                 cursor={expanded ? selected : null}
                 selected={pool}
+                focus={pool ?? hovered}
                 unit={unit}
                 onCursor={setCursor}
                 onToggle={togglePool}
@@ -282,8 +284,10 @@ export function OnchainRevenue({
             <PoolLegend
               chart={chart}
               selected={pool}
+              focus={pool ?? hovered}
               row={poolRows[selected]}
               unit={unit}
+              onHover={setHovered}
               onToggle={togglePool}
               onClear={() => setPool(null)}
             />
@@ -299,6 +303,7 @@ export function OnchainRevenue({
         onClick={() => {
           setExpanded((open) => !open);
           setPool(null);
+          setHovered(null);
         }}
         aria-label={expanded ? "Show subsidy and fees" : "Split by pool"}
         title={expanded ? "subsidy + fees" : "split by pool"}
