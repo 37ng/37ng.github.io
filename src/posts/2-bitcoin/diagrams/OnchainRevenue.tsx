@@ -26,12 +26,13 @@ import { PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
+const SUBSIDY_TONE = 0.4;
 const SERIES = {
   subsidy: {
     color: "currentColor",
-    tone: 0.3,
-    activeTone: 0.55,
-    text: "color-mix(in srgb, var(--color-ink-300) 30%, transparent)",
+    tone: SUBSIDY_TONE,
+    activeTone: SUBSIDY_TONE + 0.25,
+    text: `color-mix(in srgb, var(--color-ink-300) ${SUBSIDY_TONE * 100}%, transparent)`,
   },
   fee: {
     color: "var(--color-signal-500)",
