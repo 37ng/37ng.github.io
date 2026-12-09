@@ -167,7 +167,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
                 count={bars.length}
                 unit={unit}
                 ceiling={ceiling}
-                active={cursor === index}
+                active={selected === index}
                 onCursor={setCursor}
               />
             ))}
