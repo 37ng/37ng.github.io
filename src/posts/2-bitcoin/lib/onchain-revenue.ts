@@ -12,6 +12,16 @@ export const SATS_PER_BTC = 100_000_000;
 export type Mode = "fee" | "total";
 export type Unit = "btc" | "usd";
 
+export interface SourceShare {
+  blocks: number;
+  subsidy_sats: number;
+  fee_sats: number;
+}
+
+export interface SourcePoolShare extends SourceShare {
+  pool: string;
+}
+
 export interface SourceBar {
   first_block: number;
   last_block: number;
@@ -20,6 +30,8 @@ export interface SourceBar {
   last_time: number;
   subsidy_sats: number;
   fee_sats: number;
+  pools?: SourcePoolShare[];
+  dropped?: SourceShare;
 }
 
 export interface SourcePayload {

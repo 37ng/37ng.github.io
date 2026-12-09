@@ -182,7 +182,7 @@ export function BitcoinTimeline({ variant = "post" }: BitcoinTimelineProps) {
             className="absolute inset-x-0 top-0 h-px"
             style={{ background: "currentColor", opacity: 0.5 }}
           />
-          {halvings.map((index, order) => (
+          {halvings.map((index) => (
             <div
               key={index}
               className="absolute top-0"
@@ -193,9 +193,7 @@ export function BitcoinTimeline({ variant = "post" }: BitcoinTimelineProps) {
                 style={{ height: 5, background: "currentColor", opacity: 0.7 }}
               />
               <span
-                className={`absolute top-[9px] font-mono text-[9px] whitespace-nowrap ${
-                  order === 0 ? "left-0" : "left-0 -translate-x-1/2"
-                }`}
+                className="absolute top-[9px] left-0 -translate-x-1/2 font-mono text-[9px] whitespace-nowrap"
                 style={{ opacity: 0.8 }}
               >
                 {BARS[index].month.slice(0, 4)}
