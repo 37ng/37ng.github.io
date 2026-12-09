@@ -2,7 +2,9 @@ Instructions for AI agents, curated by humans.
 
 # rules
 
-- never comments on code, comments only edited by human.
+- 
+
+- never comments on code, comments are only edited by human.
 
 - use squash-commit when merging PRs.
 
