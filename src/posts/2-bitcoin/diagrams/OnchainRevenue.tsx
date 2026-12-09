@@ -64,7 +64,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
         <span className="text-signal-500">BTC miner revenue, onchain</span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(bars[0].month)} —{" "}
-          {formatMonth(bars[bars.length - 1].month)}
+          {formatMonth(bars[bars.length - 1].endMonth)}
         </span>
       </div>
 

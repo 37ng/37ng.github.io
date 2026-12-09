@@ -17,21 +17,23 @@ import {
 
 const PAYLOAD: SourcePayload = {
   source: "test",
-  blocks_per_bar: 4375,
+  bar_blocks: 4375,
   bars: [
     {
-      month: "2024-01",
-      start_height: 822500,
-      end_height: 826874,
+      first_block: 822500,
+      last_block: 826874,
       blocks: 4375,
+      first_time: Date.UTC(2024, 0, 2) / 1000,
+      last_time: Date.UTC(2024, 0, 31) / 1000,
       subsidy_sats: 4375 * 625_000_000,
       fee_sats: 310_355_110_000,
     },
     {
-      month: "2023-12",
-      start_height: 818125,
-      end_height: 822499,
+      first_block: 818125,
+      last_block: 822499,
       blocks: 4375,
+      first_time: Date.UTC(2023, 11, 2) / 1000,
+      last_time: Date.UTC(2024, 0, 1) / 1000,
       subsidy_sats: 4375 * 625_000_000,
       fee_sats: 791_371_170_000,
     },
@@ -46,6 +48,11 @@ test("bars come out sorted by height, in BTC, with their month's price or null",
     bars.map((row) => row.firstBlock),
     [818125, 822500],
   );
+  assert.deepEqual(
+    bars.map((row) => row.month),
+    ["2023-12", "2024-01"],
+  );
+  assert.equal(bars[0].endMonth, "2024-01");
   assert.equal(bars[0].feeBtc, 7913.7117);
   assert.equal(bars[0].subsidyBtc, 4375 * 6.25);
   assert.equal(bars[0].btcUsd, 42_000);
@@ -102,11 +109,12 @@ test("year ticks mark the first bar and each bar that starts a new year", () => 
 test("a long history labels every few years, counted from the first", () => {
   const payload: SourcePayload = {
     source: "test",
-    blocks_per_bar: 1,
+    bar_blocks: 1,
     bars: Array.from({ length: 18 * 12 - 1 }, (_, i) => ({
-      month: `${2009 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`,
-      start_height: i,
-      end_height: i,
+      first_block: i,
+      last_block: i,
+      first_time: Date.UTC(2009, i, 15) / 1000,
+      last_time: Date.UTC(2009, i, 16) / 1000,
       blocks: 1,
       subsidy_sats: 0,
       fee_sats: 0,

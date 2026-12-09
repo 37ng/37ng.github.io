@@ -12,22 +12,24 @@ export type Mode = "fee" | "total";
 export type Unit = "btc" | "usd";
 
 export interface SourceBar {
-  start_height: number;
-  end_height: number;
+  first_block: number;
+  last_block: number;
   blocks: number;
-  month: string;
+  first_time: number;
+  last_time: number;
   subsidy_sats: number;
   fee_sats: number;
 }
 
 export interface SourcePayload {
   source: string;
-  blocks_per_bar: number;
+  bar_blocks: number;
   bars: SourceBar[];
 }
 
 export interface RevenueBar {
   month: string;
+  endMonth: string;
   firstBlock: number;
   lastBlock: number;
   blocks: number;
@@ -41,16 +43,21 @@ export function toBars(
   price: Record<string, number>,
 ): RevenueBar[] {
   return [...payload.bars]
-    .sort((a, b) => a.start_height - b.start_height)
+    .sort((a, b) => a.first_block - b.first_block)
     .map((row) => ({
-      month: row.month,
-      firstBlock: row.start_height,
-      lastBlock: row.end_height,
+      month: monthOf(row.first_time),
+      endMonth: monthOf(row.last_time),
+      firstBlock: row.first_block,
+      lastBlock: row.last_block,
       blocks: row.blocks,
       feeBtc: row.fee_sats / SATS_PER_BTC,
       subsidyBtc: row.subsidy_sats / SATS_PER_BTC,
-      btcUsd: price[row.month] ?? null,
+      btcUsd: price[monthOf(row.first_time)] ?? null,
     }));
+}
+
+export function monthOf(unixSeconds: number): string {
+  return new Date(unixSeconds * 1000).toISOString().slice(0, 7);
 }
 
 export function revenueBtc(row: RevenueBar, mode: Mode): number {
