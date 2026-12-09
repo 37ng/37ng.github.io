@@ -96,7 +96,7 @@ export function PoolStackChart({
         onUnit={setUnit}
       />
 
-      <div className="mt-5 flex gap-2" onPointerLeave={() => setCursor(null)}>
+      <div className="mt-5 flex gap-2">
         <div
           className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
           style={{ height: PLOT_HEIGHT }}
