@@ -26,7 +26,7 @@ import { PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
-const SUBSIDY_TONE = 0.4;
+const SUBSIDY_TONE = 0.6;
 const SERIES = {
   subsidy: {
     color: "currentColor",
