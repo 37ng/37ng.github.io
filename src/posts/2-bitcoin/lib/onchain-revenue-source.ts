@@ -11,7 +11,7 @@ import {
 import type { PoolSeries, StackRow } from "./pool-stack";
 
 export const ONCHAIN_REVENUE_PATH =
-  "../bitcoin-private-blockspace/data/onchain_revenue_by_height.json";
+  "../bitcoin-private-blockspace/chain/onchain/onchain_revenue_by_height.json";
 
 const PRICE = price as Record<string, number>;
 
