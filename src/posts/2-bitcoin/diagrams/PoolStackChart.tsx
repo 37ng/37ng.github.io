@@ -38,7 +38,7 @@ export interface PoolStackChartProps {
   footnote?: string;
 }
 
-interface Chart {
+export interface Chart {
   rows: StackRow[];
   pools: PoolSeries[];
   allLabel: string;
@@ -141,7 +141,7 @@ export function PoolStackChart({
 
           <div className="absolute inset-0 flex">
             {rows.map((entry, index) => (
-              <Column
+              <PoolColumn
                 key={entry.key}
                 stack={stacks[index]}
                 count={rows.length}
@@ -175,7 +175,7 @@ export function PoolStackChart({
         </div>
       </div>
 
-      <Legend
+      <PoolLegend
         chart={chart}
         selected={selected}
         focus={focus}
@@ -193,7 +193,7 @@ export function PoolStackChart({
   );
 }
 
-function Column({
+export function PoolColumn({
   stack,
   count,
   ceiling,
@@ -227,10 +227,7 @@ function Column({
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              "color-mix(in srgb, var(--color-signal-500) 9%, transparent)",
-            boxShadow:
-              "inset 1px 0 0 0 var(--color-signal-500), inset -1px 0 0 0 var(--color-signal-500)",
+            background: "color-mix(in srgb, currentColor 8%, transparent)",
           }}
           aria-hidden="true"
         />
@@ -322,7 +319,7 @@ function Readout({
   );
 }
 
-function Legend({
+export function PoolLegend({
   chart,
   selected,
   focus,

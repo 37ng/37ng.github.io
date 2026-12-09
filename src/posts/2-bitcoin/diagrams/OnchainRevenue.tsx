@@ -14,6 +14,15 @@ import {
   type RevenueBar,
   type Unit,
 } from "../lib/onchain-revenue";
+import {
+  axisMaxOf,
+  axisTicks as poolAxisTicks,
+  stackOf,
+  toBtc,
+  type PoolSeries,
+  type StackRow,
+} from "../lib/pool-stack";
+import { PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
 const SERIES = {
@@ -52,17 +61,53 @@ function formatMonth(month: string): string {
 
 interface OnchainRevenueProps {
   bars: RevenueBar[];
+  poolRows: StackRow[];
+  pools: PoolSeries[];
   blocksPerBar: number;
 }
 
-export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
+export function OnchainRevenue({
+  bars,
+  poolRows,
+  pools,
+  blocksPerBar,
+}: OnchainRevenueProps) {
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [pool, setPool] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const selected = cursor ?? bars.length - 1;
   const row = bars[selected];
-  const ceiling = useMemo(() => axisMax(bars, "total", unit), [bars, unit]);
-  const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
+  const focus = pool ?? hovered;
+  const chart: Chart = {
+    rows: poolRows,
+    pools,
+    allLabel: "all time",
+    rowNoun: "bar",
+  };
+  const stacks = useMemo(
+    () => poolRows.map((entry) => stackOf(entry, pools, unit)),
+    [poolRows, pools, unit],
+  );
+  const ceiling = useMemo(
+    () =>
+      expanded ? axisMaxOf(poolRows, pool, unit) : axisMax(bars, "total", unit),
+    [expanded, poolRows, pool, bars, unit],
+  );
+  const ticks = useMemo(
+    () => (expanded ? poolAxisTicks(ceiling) : axisTicks(ceiling)),
+    [expanded, ceiling],
+  );
+  const axisLabel = (tick: number) =>
+    formatAxis(expanded && unit === "btc" ? toBtc(tick) : tick, unit);
+  const togglePool = (id: string) =>
+    setPool((current) => (current === id ? null : id));
+  const leave = () => {
+    setCursor(null);
+    setHovered(null);
+  };
   const years = useMemo(() => yearTicks(bars), [bars]);
   const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
@@ -113,9 +158,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
         </div>
       </div>
 
-      <Legend />
-
-      <div className="mt-3 flex gap-2" onPointerLeave={() => setCursor(null)}>
+      <div className="mt-5 flex gap-2" onPointerLeave={leave}>
         <div
           className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
           style={{ height: PLOT_HEIGHT }}
@@ -127,7 +170,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
               className="chart-move absolute right-0 translate-y-1/2 opacity-55"
               style={{ bottom: `${(tick / ceiling) * 100}%` }}
             >
-              {formatAxis(tick, unit)}
+              {axisLabel(tick)}
             </span>
           ))}
         </div>
@@ -136,7 +179,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, block subsidy with transaction fees stacked on top.`}
+          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `stacked by the pool that mined it${pool ? `, showing ${pool} alone` : ""}` : "block subsidy with transaction fees stacked on top"}.`}
         >
           {ticks.map((tick) => (
             <div
@@ -152,18 +195,35 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
           ))}
 
           <div className="absolute inset-0 flex">
-            {bars.map((bar, index) => (
-              <Column
-                key={bar.firstBlock}
-                row={bar}
-                index={index}
-                count={bars.length}
-                unit={unit}
-                ceiling={ceiling}
-                active={selected === index}
-                onCursor={setCursor}
-              />
-            ))}
+            {expanded
+              ? poolRows.map((entry, index) => (
+                  <PoolColumn
+                    key={entry.key}
+                    stack={stacks[index]}
+                    count={poolRows.length}
+                    ceiling={ceiling}
+                    index={index}
+                    cursor={selected}
+                    selected={pool}
+                    focus={focus}
+                    unit={unit}
+                    onCursor={setCursor}
+                    onHover={setHovered}
+                    onToggle={togglePool}
+                  />
+                ))
+              : bars.map((bar, index) => (
+                  <Column
+                    key={bar.firstBlock}
+                    row={bar}
+                    index={index}
+                    count={bars.length}
+                    unit={unit}
+                    ceiling={ceiling}
+                    active={selected === index}
+                    onCursor={setCursor}
+                  />
+                ))}
           </div>
         </div>
       </div>
@@ -182,6 +242,41 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
           ))}
         </div>
       </div>
+
+      {expanded ? (
+        <PoolLegend
+          chart={chart}
+          selected={pool}
+          focus={focus}
+          row={poolRows[selected]}
+          unit={unit}
+          onHover={setHovered}
+          onToggle={togglePool}
+          onClear={() => setPool(null)}
+        />
+      ) : (
+        <Legend />
+      )}
+
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => {
+          setExpanded((open) => !open);
+          setPool(null);
+          setHovered(null);
+        }}
+        className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-ink-700 pt-2 font-mono text-[9px] uppercase opacity-70 hover:opacity-100"
+      >
+        {expanded ? "subsidy + fees" : "split by pool"}
+        <span
+          aria-hidden="true"
+          className="inline-block transition-transform"
+          style={{ transform: expanded ? "rotate(180deg)" : undefined }}
+        >
+          ▾
+        </span>
+      </button>
 
       <div className="mt-4 font-mono text-[9px] opacity-70">{footnote}</div>
     </figure>
@@ -253,7 +348,7 @@ function Legend() {
     { label: "tx fees", series: SERIES.fee },
   ];
   return (
-    <div className="mt-4 flex gap-4 font-mono text-[10px]">
+    <div className="mt-5 flex gap-4 font-mono text-[10px]">
       {items.map((item) => (
         <span key={item.label} className="flex items-baseline gap-1.5">
           <span

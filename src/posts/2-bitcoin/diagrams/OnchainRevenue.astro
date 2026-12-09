@@ -1,8 +1,18 @@
 ---
 import { OnchainRevenue } from "./OnchainRevenue";
-import { loadOnchainRevenue } from "../lib/onchain-revenue-source";
+import {
+  loadOnchainPools,
+  loadOnchainRevenue,
+} from "../lib/onchain-revenue-source";
 
 const { bars, blocksPerBar } = loadOnchainRevenue();
+const { rows, pools } = loadOnchainPools();
 ---
 
-<OnchainRevenue client:visible bars={bars} blocksPerBar={blocksPerBar} />
+<OnchainRevenue
+  client:visible
+  bars={bars}
+  poolRows={rows}
+  pools={pools}
+  blocksPerBar={blocksPerBar}
+/>
