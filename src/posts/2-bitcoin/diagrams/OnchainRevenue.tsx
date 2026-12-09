@@ -15,7 +15,10 @@ import {
 } from "../lib/onchain-revenue";
 
 const PLOT_HEIGHT = 220;
-const SUBSIDY_TONE = 0.3;
+const SERIES = {
+  subsidy: { color: "currentColor", tone: 0.3, activeTone: 0.55 },
+  fee: { color: "var(--color-signal-500)", tone: 1 },
+};
 
 const MONTH_NAMES = [
   "jan",
@@ -54,8 +57,8 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
   const firstPriced = bars.find((bar) => bar.btcUsd !== null);
 
   const parts = [
-    { label: "subsidy", btc: row.subsidyBtc, tone: SUBSIDY_TONE },
-    { label: "fees", btc: row.feeBtc, tone: 1 },
+    { label: "subsidy", btc: row.subsidyBtc, series: SERIES.subsidy },
+    { label: "fees", btc: row.feeBtc, series: SERIES.fee },
   ];
 
   return (
@@ -80,7 +83,10 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
                 {index > 0 && <span className="mr-3 opacity-35">+</span>}
                 <span
                   className="mr-1.5 h-2.5 w-2.5 shrink-0 self-center"
-                  style={{ background: "currentColor", opacity: part.tone }}
+                  style={{
+                    background: part.series.color,
+                    opacity: part.series.tone,
+                  }}
                   aria-hidden="true"
                 />
                 <span aria-label={part.label}>
@@ -217,10 +223,7 @@ function Column({
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              "color-mix(in srgb, var(--color-signal-500) 9%, transparent)",
-            boxShadow:
-              "inset 1px 0 0 0 var(--color-signal-500), inset -1px 0 0 0 var(--color-signal-500)",
+            background: "color-mix(in srgb, currentColor 8%, transparent)",
           }}
           aria-hidden="true"
         />
@@ -229,8 +232,8 @@ function Column({
         className="chart-move absolute inset-x-0 bottom-0"
         style={{
           height: `${subsidyHeight * 100}%`,
-          background: active ? "var(--color-signal-500)" : "currentColor",
-          opacity: SUBSIDY_TONE,
+          background: SERIES.subsidy.color,
+          opacity: active ? SERIES.subsidy.activeTone : SERIES.subsidy.tone,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
@@ -239,7 +242,7 @@ function Column({
         style={{
           bottom: `${subsidyHeight * 100}%`,
           height: `${feeHeight * 100}%`,
-          background: active ? "var(--color-signal-500)" : "currentColor",
+          background: active ? "var(--color-signal-600)" : SERIES.fee.color,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
@@ -249,8 +252,8 @@ function Column({
 
 function Legend() {
   const items = [
-    { label: "block subsidy", tone: SUBSIDY_TONE },
-    { label: "tx fees", tone: 1 },
+    { label: "block subsidy", series: SERIES.subsidy },
+    { label: "tx fees", series: SERIES.fee },
   ];
   return (
     <div className="mt-4 flex gap-4 font-mono text-[10px]">
@@ -258,7 +261,10 @@ function Legend() {
         <span key={item.label} className="flex items-baseline gap-1.5">
           <span
             className="h-2 w-2 shrink-0 translate-y-[-1px]"
-            style={{ background: "currentColor", opacity: item.tone }}
+            style={{
+              background: item.series.color,
+              opacity: item.series.tone,
+            }}
             aria-hidden="true"
           />
           {item.label}
