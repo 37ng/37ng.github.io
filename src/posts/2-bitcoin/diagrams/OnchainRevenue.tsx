@@ -174,7 +174,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
           {years.map(({ index, year }) => (
             <span
               key={`${year}-${index}`}
-              className="absolute opacity-60"
+              className="absolute -translate-x-1/2 opacity-60"
               style={{ left: `${(index / bars.length) * 100}%` }}
             >
               {year}

@@ -98,7 +98,7 @@ test("the axis tops the tallest bar on a round step", () => {
   assert.ok(axisMax(bars, "total", "btc") >= 7913.7117 + 4375 * 6.25);
 });
 
-test("year ticks mark the first bar and each bar that starts a new year", () => {
+test("a short history without a halving marks each new year", () => {
   const bars = toBars(PAYLOAD, PRICE);
   assert.deepEqual(yearTicks(bars), [
     { index: 0, year: "2023" },
@@ -106,22 +106,28 @@ test("year ticks mark the first bar and each bar that starts a new year", () => 
   ]);
 });
 
-test("a long history labels the first year and every fourth, on the halving years", () => {
+test("a long history marks the first bar and each halving, evenly spaced", () => {
+  const day = 24 * 60 * 60;
   const payload: SourcePayload = {
     source: "test",
-    bar_blocks: 1,
-    bars: Array.from({ length: 18 * 12 - 1 }, (_, i) => ({
-      first_block: i,
-      last_block: i,
-      first_time: Date.UTC(2009, i, 15) / 1000,
-      last_time: Date.UTC(2009, i, 16) / 1000,
-      blocks: 1,
+    bar_blocks: 4375,
+    bars: Array.from({ length: 223 }, (_, i) => ({
+      first_block: i * 4375,
+      last_block: i * 4375 + 4374,
+      first_time: Date.UTC(2009, 0, 3) / 1000 + i * 30 * day,
+      last_time: Date.UTC(2009, 0, 3) / 1000 + (i + 1) * 30 * day - 1,
+      blocks: 4375,
       subsidy_sats: 0,
       fee_sats: 0,
     })),
   };
-  const years = yearTicks(toBars(payload, {})).map((tick) => tick.year);
-  assert.deepEqual(years, ["2009", "2012", "2016", "2020", "2024"]);
+  assert.deepEqual(yearTicks(toBars(payload, {})), [
+    { index: 0, year: "2009" },
+    { index: 48, year: "2012" },
+    { index: 96, year: "2016" },
+    { index: 144, year: "2020" },
+    { index: 192, year: "2024" },
+  ]);
 });
 
 test("the bar sweep stays under a second however many bars there are", () => {
