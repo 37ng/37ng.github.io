@@ -63,7 +63,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
   const ceiling = useMemo(() => axisMax(bars, "total", unit), [bars, unit]);
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
   const years = useMemo(() => yearTicks(bars), [bars]);
-  const firstPriced = bars.find((bar) => bar.btcUsd !== null);
+  const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
   const parts = [
     { label: "subsidy", btc: row.subsidyBtc, series: SERIES.subsidy },
@@ -190,16 +190,7 @@ export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
         </div>
       </div>
 
-      <div className="mt-4 font-mono text-[9px] opacity-70">
-        {formatHeight(blocksPerBar)} blocks (~1 month, 1/
-        {BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar
-        {unit === "usd"
-          ? " · usd at the average price of the bar's first month"
-          : ""}
-        {unit === "usd" && firstPriced && firstPriced !== bars[0]
-          ? `, from ${formatMonth(firstPriced.month)}`
-          : ""}
-      </div>
+      <div className="mt-4 font-mono text-[9px] opacity-70">{footnote}</div>
     </figure>
   );
 }
