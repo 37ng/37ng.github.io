@@ -11,21 +11,22 @@ export const SATS_PER_BTC = 100_000_000;
 export type Mode = "fee" | "total";
 export type Unit = "btc" | "usd";
 
-export interface SourceMonth {
-  month: string;
-  first_block: number;
-  last_block: number;
+export interface SourceBar {
+  start_height: number;
+  end_height: number;
   blocks: number;
+  month: string;
   subsidy_sats: number;
   fee_sats: number;
 }
 
 export interface SourcePayload {
   source: string;
-  months: SourceMonth[];
+  blocks_per_bar: number;
+  bars: SourceBar[];
 }
 
-export interface RevenueMonth {
+export interface RevenueBar {
   month: string;
   firstBlock: number;
   lastBlock: number;
@@ -35,16 +36,16 @@ export interface RevenueMonth {
   btcUsd: number | null;
 }
 
-export function toMonths(
+export function toBars(
   payload: SourcePayload,
   price: Record<string, number>,
-): RevenueMonth[] {
-  return [...payload.months]
-    .sort((a, b) => a.month.localeCompare(b.month))
+): RevenueBar[] {
+  return [...payload.bars]
+    .sort((a, b) => a.start_height - b.start_height)
     .map((row) => ({
       month: row.month,
-      firstBlock: row.first_block,
-      lastBlock: row.last_block,
+      firstBlock: row.start_height,
+      lastBlock: row.end_height,
       blocks: row.blocks,
       feeBtc: row.fee_sats / SATS_PER_BTC,
       subsidyBtc: row.subsidy_sats / SATS_PER_BTC,
@@ -52,36 +53,32 @@ export function toMonths(
     }));
 }
 
-export function revenueBtc(row: RevenueMonth, mode: Mode): number {
+export function revenueBtc(row: RevenueBar, mode: Mode): number {
   return mode === "fee" ? row.feeBtc : row.feeBtc + row.subsidyBtc;
 }
 
 export function inUnit(
   btc: number,
-  row: RevenueMonth,
+  row: RevenueBar,
   unit: Unit,
 ): number | null {
   if (unit === "btc") return btc;
   return row.btcUsd === null ? null : btc * row.btcUsd;
 }
 
-export function annualizedShare(btc: number, row: RevenueMonth): number {
+export function annualizedShare(btc: number, row: RevenueBar): number {
   if (row.blocks === 0) return 0;
   const perYear = (btc * BLOCKS_PER_YEAR) / row.blocks;
   return (perYear / supplyAt(row.lastBlock + 1)) * 100;
 }
 
-export function feeShareOfRevenue(row: RevenueMonth): number {
+export function feeShareOfRevenue(row: RevenueBar): number {
   const total = row.feeBtc + row.subsidyBtc;
   return total === 0 ? 0 : (row.feeBtc / total) * 100;
 }
 
-export function axisMax(
-  months: RevenueMonth[],
-  mode: Mode,
-  unit: Unit,
-): number {
-  const top = months.reduce(
+export function axisMax(bars: RevenueBar[], mode: Mode, unit: Unit): number {
+  const top = bars.reduce(
     (max, row) => Math.max(max, inUnit(revenueBtc(row, mode), row, unit) ?? 0),
     0,
   );
@@ -136,12 +133,14 @@ export { formatShare };
 export const MAX_YEAR_LABELS = 7;
 
 export function yearTicks(
-  months: RevenueMonth[],
+  bars: RevenueBar[],
   maxLabels: number = MAX_YEAR_LABELS,
 ): { index: number; year: string }[] {
-  const starts = months.flatMap((row, index) => {
-    const [year, month] = row.month.split("-");
-    return month === "01" || index === 0 ? [{ index, year }] : [];
+  const starts = bars.flatMap((row, index) => {
+    const year = row.month.slice(0, 4);
+    return index === 0 || bars[index - 1].month.slice(0, 4) !== year
+      ? [{ index, year }]
+      : [];
   });
   const step = Math.max(1, Math.ceil(starts.length / maxLabels));
   const firstYear = Number(starts[0]?.year ?? 0);

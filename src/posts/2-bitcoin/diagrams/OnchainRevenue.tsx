@@ -12,7 +12,7 @@ import {
   revenueBtc,
   sweepDelay,
   yearTicks,
-  type RevenueMonth,
+  type RevenueBar,
   type Unit,
 } from "../lib/onchain-revenue";
 
@@ -40,19 +40,20 @@ function formatMonth(month: string): string {
 }
 
 interface OnchainRevenueProps {
-  months: RevenueMonth[];
+  bars: RevenueBar[];
+  blocksPerBar: number;
 }
 
-export function OnchainRevenue({ months }: OnchainRevenueProps) {
+export function OnchainRevenue({ bars, blocksPerBar }: OnchainRevenueProps) {
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
 
-  const selected = cursor ?? months.length - 1;
-  const row = months[selected];
-  const ceiling = useMemo(() => axisMax(months, "total", unit), [months, unit]);
+  const selected = cursor ?? bars.length - 1;
+  const row = bars[selected];
+  const ceiling = useMemo(() => axisMax(bars, "total", unit), [bars, unit]);
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
-  const years = useMemo(() => yearTicks(months), [months]);
-  const firstPriced = months.find((month) => month.btcUsd !== null);
+  const years = useMemo(() => yearTicks(bars), [bars]);
+  const firstPriced = bars.find((bar) => bar.btcUsd !== null);
 
   const amount = revenueBtc(row, "total");
   const value = inUnit(amount, row, unit);
@@ -62,8 +63,8 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <span className="text-signal-500">BTC miner revenue, onchain</span>
         <span className="whitespace-nowrap tabular-nums">
-          {formatMonth(months[0].month)} —{" "}
-          {formatMonth(months[months.length - 1].month)}
+          {formatMonth(bars[0].month)} —{" "}
+          {formatMonth(bars[bars.length - 1].month)}
         </span>
       </div>
 
@@ -109,7 +110,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner revenue per month in ${unit === "btc" ? "BTC" : "US dollars"}, transaction fees stacked under block subsidy.`}
+          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, transaction fees stacked under block subsidy.`}
         >
           {ticks.map((tick) => (
             <div
@@ -125,12 +126,12 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
           ))}
 
           <div className="absolute inset-0 flex">
-            {months.map((month, index) => (
+            {bars.map((bar, index) => (
               <Column
-                key={month.month}
-                row={month}
+                key={bar.firstBlock}
+                row={bar}
                 index={index}
-                count={months.length}
+                count={bars.length}
                 unit={unit}
                 ceiling={ceiling}
                 active={cursor === index}
@@ -148,7 +149,7 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
             <span
               key={`${year}-${index}`}
               className="absolute opacity-60"
-              style={{ left: `${(index / months.length) * 100}%` }}
+              style={{ left: `${(index / bars.length) * 100}%` }}
             >
               {year}
             </span>
@@ -157,9 +158,11 @@ export function OnchainRevenue({ months }: OnchainRevenueProps) {
       </div>
 
       <div className="mt-4 font-mono text-[9px] opacity-70">
-        calendar month (utc) by block time
-        {unit === "usd" ? " · usd at the month's average price" : ""}
-        {unit === "usd" && firstPriced && firstPriced !== months[0]
+        {formatHeight(blocksPerBar)} blocks (~1 month) per bar
+        {unit === "usd"
+          ? " · usd at the average price of the bar's first month"
+          : ""}
+        {unit === "usd" && firstPriced && firstPriced !== bars[0]
           ? `, from ${formatMonth(firstPriced.month)}`
           : ""}
       </div>
@@ -176,7 +179,7 @@ function Column({
   active,
   onCursor,
 }: {
-  row: RevenueMonth;
+  row: RevenueBar;
   index: number;
   count: number;
   unit: Unit;
