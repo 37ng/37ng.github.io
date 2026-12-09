@@ -1,0 +1,8 @@
+---
+import { OnchainRevenue } from "./OnchainRevenue";
+import { loadOnchainRevenue } from "../lib/onchain-revenue-source";
+
+const { months } = loadOnchainRevenue();
+---
+
+<OnchainRevenue client:visible months={months} />

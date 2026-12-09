@@ -17,15 +17,28 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 37ng.github.io
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          path: 37ng.github.io
+
+      - name: Checkout data
+        uses: actions/checkout@v5
+        with:
+          repository: 37ng/bitcoin-private-blockspace
+          path: bitcoin-private-blockspace
+          sparse-checkout: data
 
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
-          node-version-file: ".nvmrc"
+          node-version-file: 37ng.github.io/.nvmrc
           cache: "npm"
+          cache-dependency-path: 37ng.github.io/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -36,7 +49,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./dist
+          path: 37ng.github.io/dist
 
   deploy:
     needs: build

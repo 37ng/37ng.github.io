@@ -10,8 +10,8 @@ stageTone: "dark"
 ---
 
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
-import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainRevenue } from "./diagrams/OffchainRevenue";
+import OnchainRevenue from "./diagrams/OnchainRevenue.astro";
 
 Bitcoin's subsidy havles every 210000 blocks(~4 years). By the time of 33 halving(~year 2140), it will shrink to 0. Then transaction fee will be the only compensation for miners to secure the network.
 
@@ -22,7 +22,7 @@ How does transaction fee look like?
 Onchain fee is largely relying on subsidy.
 (by default show onchain tx fee, toggle to combine tx fee with subsidy)
 
-<BitcoinTimeline variant="post" />
+<OnchainRevenue />
 
 ## offchain revenue, published
 
