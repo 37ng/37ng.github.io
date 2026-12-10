@@ -2,6 +2,7 @@ export type Unit = "btc" | "usd";
 
 export interface StackRow {
   key: string;
+  firstBlock: number;
   month: string;
   endMonth?: string;
   pools: Record<string, number>;

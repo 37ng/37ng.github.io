@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { UnitToggle } from "./UnitToggle";
+import { formatHeight } from "../lib/bitcoin-timeline";
 import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
 import {
   amountOf,
@@ -293,16 +294,33 @@ function Readout({
           <span className="ml-3">{formatValue(value, unit)}</span>
         </div>
         <div className="h-[1.2em] font-mono text-[9px] leading-[1.2em] whitespace-nowrap tabular-nums opacity-70">
+          {selected ?? "all pools"}
           {share === null
             ? ""
-            : `${formatShare(share)} of ${row ? `the ${chart.rowNoun}` : "the total"}`}
+            : `, ${formatShare(share)} of ${row ? `the ${chart.rowNoun}` : "the total"}`}
         </div>
       </div>
-      <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
-        <div>{selected ?? "all pools"}</div>
-        <div className="text-[9px] opacity-60">
-          {row ? formatMonth(row.month) : chart.allLabel}
+      {row ? (
+        <BarLabel row={row} />
+      ) : (
+        <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
+          {chart.allLabel}
         </div>
+      )}
+    </div>
+  );
+}
+
+export function BarLabel({
+  row,
+}: {
+  row: Pick<StackRow, "month" | "firstBlock">;
+}) {
+  return (
+    <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
+      <div>{formatMonth(row.month)}</div>
+      <div className="text-[9px] opacity-60">
+        #{formatHeight(row.firstBlock)}
       </div>
     </div>
   );
