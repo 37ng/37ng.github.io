@@ -13,6 +13,7 @@ import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainRevenue } from "./diagrams/OffchainRevenue";
 import OnchainRevenue from "./diagrams/OnchainRevenue.astro";
+import RevenueScale from "./diagrams/RevenueScale.astro";
 
 Bitcoin relies on miner for its life and security, miners are basic economic activities. Invest in compute, selling coins for a profit.
 
@@ -38,6 +39,8 @@ What about offchain?
 mempool.space(link) has a service that allow transactions to be accelerated in the partnership pools, and they publish data in the api endpoint. we aggregate the data by month & by pool and see how they spread.
 
 <AcceleratorPools />
+
+<RevenueScale />
 
 Tried mempool.space's service, paid ~155000 sats to accelerate a tx, the fee delta(which is pools allocated to accelerate your tx) is 30000 sats. The actual fee boost is 0 so cost of pool is 0. since the tx has paid above the block's rate.
 [We find a formula to convert api data to actual payment]

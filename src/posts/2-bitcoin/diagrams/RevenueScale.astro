@@ -1,0 +1,79 @@
+---
+import { monthOf } from "../lib/onchain-revenue";
+import { formatMonth } from "../lib/pool-stack";
+import { loadRevenueScale } from "../lib/revenue-scale";
+
+const s = loadRevenueScale();
+const total = s.subsidy + s.fee + s.offchain;
+const pct = (v: number) => (v / total) * 100;
+const btc = (sats: number) => (sats / 1e8).toFixed(3) + " BTC";
+const sats = (v: number) => Math.round(v).toLocaleString("en-US") + " sats";
+const share = (v: number) => {
+  const p = pct(v);
+  return (p >= 1 ? p.toFixed(2) : p.toPrecision(2)) + "%";
+};
+const n = (v: number) => v.toLocaleString("en-US");
+const range = `${formatMonth(monthOf(s.firstTime))} — ${formatMonth(monthOf(s.lastTime))} · blocks ${n(s.firstBlock)}–${n(s.lastBlock)}`;
+const rows = [
+  {
+    label: "offchain",
+    value: sats(s.offchain),
+    share: share(s.offchain),
+    color: "var(--color-warn-500)",
+    height: pct(s.offchain),
+  },
+  {
+    label: "onchain fees",
+    value: btc(s.fee),
+    share: share(s.fee),
+    color: "var(--color-signal-500)",
+    height: pct(s.fee),
+  },
+  {
+    label: "subsidy",
+    value: btc(s.subsidy),
+    share: share(s.subsidy),
+    color: "color-mix(in srgb, var(--color-ink-300) 60%, transparent)",
+    height: pct(s.subsidy),
+  },
+];
+---
+
+<figure class="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
+  <div
+    class="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+  >
+    <span class="text-signal-500">BTC miner revenue per block, average</span>
+    <span class="tabular-nums">{range}</span>
+  </div>
+  <div class="mt-6 flex items-stretch gap-4 sm:gap-6">
+    <div class="flex h-[85vh] min-h-[480px] w-16 shrink-0 flex-col sm:w-28">
+      {
+        rows.map((r) => (
+          <div style={`height:${r.height}%;background:${r.color}`} />
+        ))
+      }
+    </div>
+    <div
+      class="flex flex-col justify-start gap-3 font-mono text-[11px] tabular-nums"
+    >
+      {
+        rows.map((r) => (
+          <div>
+            <div class="flex items-center gap-2">
+              <i
+                class="inline-block h-2.5 w-2.5 shrink-0"
+                style={`background:${r.color}`}
+              />
+              <span>{r.label}</span>
+            </div>
+            <div class="pl-[18px]">
+              <span class="whitespace-nowrap text-ink-100">{r.value}</span>
+              <span class="ml-2 text-ink-400">{r.share}</span>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</figure>
