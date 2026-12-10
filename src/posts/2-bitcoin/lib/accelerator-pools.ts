@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import priceRaw from "../data/price.json";
+import { monthOf } from "./onchain-revenue";
 import {
   axisMaxOf,
   grandTotalOf,
@@ -35,56 +36,71 @@ export {
   type Unit,
 } from "./pool-stack";
 
-type Raw = Record<string, { pools: Record<string, number>; sum: number }>;
+interface Raw {
+  bar_blocks: number;
+  bars: {
+    first_block: number;
+    first_time: number;
+    last_time: number;
+    pools: Record<string, number>;
+    sum: number;
+  }[];
+}
 
 const PRICE = priceRaw as Record<string, number>;
 
 export const ACCELERATOR_POOLS_PATH =
-  "../bitcoin-private-blockspace/data/mempool_space_by_month.json";
+  "../bitcoin-private-blockspace/data/mempool_space_by_height.json";
 
 const raw = JSON.parse(
   readFileSync(resolve(process.cwd(), ACCELERATOR_POOLS_PATH), "utf8"),
 ) as Raw;
 
-export type MonthRow = StackRow;
+export const BLOCKS_PER_BAR = raw.bar_blocks;
 
-export const MONTHS: MonthRow[] = Object.entries(raw)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([month, row]) => ({
-    key: month,
-    month,
-    pools: row.pools,
-    sum: row.sum,
-    btcUsd: PRICE[month] ?? 0,
-  }));
+export const BARS: StackRow[] = [...raw.bars]
+  .sort((a, b) => a.first_block - b.first_block)
+  .map((bar) => {
+    const month = monthOf(bar.first_time);
+    return {
+      key: String(bar.first_block),
+      month,
+      endMonth: monthOf(bar.last_time),
+      pools: bar.pools,
+      sum: bar.sum,
+      btcUsd: PRICE[month] ?? 0,
+    };
+  });
 
-export const POOLS: PoolSeries[] = rankPools(MONTHS);
+export const POOLS: PoolSeries[] = rankPools(BARS);
 
-export const GRAND_TOTAL = grandTotalOf(MONTHS, "btc");
-export const GRAND_TOTAL_USD = grandTotalOf(MONTHS, "usd");
+export const GRAND_TOTAL = grandTotalOf(BARS, "btc");
+export const GRAND_TOTAL_USD = grandTotalOf(BARS, "usd");
 
 export function grandTotal(unit: Unit): number {
   return unit === "btc" ? GRAND_TOTAL : GRAND_TOTAL_USD;
 }
 
 export function lifetimeShare(pool: PoolSeries, unit: Unit = "btc"): number {
-  return lifetimeShareOf(MONTHS, pool, unit);
+  return lifetimeShareOf(BARS, pool, unit);
 }
 
-export function segments(row: MonthRow, unit: Unit = "btc"): Segment[] {
+export function segments(row: StackRow, unit: Unit = "btc"): Segment[] {
   return stackOf(row, POOLS, unit);
 }
 
 export function axisMax(pool: string | null, unit: Unit = "btc"): number {
-  return axisMaxOf(MONTHS, pool, unit);
+  return axisMaxOf(BARS, pool, unit);
 }
 
 export function yearTicks(): { index: number; year: string }[] {
-  const januaries = MONTHS.flatMap((row, index) => {
-    const [year, month] = row.month.split("-");
-    return month === "01" ? [{ index, year }] : [];
+  const januaries = BARS.flatMap((row, index) => {
+    const year = row.month.slice(0, 4);
+    return index > 0 && BARS[index - 1].month.slice(0, 4) !== year
+      ? [{ index, year }]
+      : [];
   });
-  const [firstYear] = MONTHS[0].month.split("-");
+  const [firstYear] = BARS[0].month.split("-");
   const crowded = januaries.length > 0 && januaries[0].index < 3;
   return crowded ? januaries : [{ index: 0, year: firstYear }, ...januaries];
 }

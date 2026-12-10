@@ -13,7 +13,7 @@ import {
   GRAND_TOTAL_USD,
   grandTotal,
   lifetimeShare,
-  MONTHS,
+  BARS,
   POOLS,
   poolTotal,
   position,
@@ -31,19 +31,19 @@ const POOL_IDS = POOLS.map((pool) => pool.id);
 const UNITS: Unit[] = ["btc", "usd"];
 
 test("months are in calendar order", () => {
-  const order = MONTHS.map((row) => row.month);
+  const order = BARS.map((row) => row.month);
   assert.deepEqual(order, [...order].sort());
 });
 
 test("every stored sum matches its own pools", () => {
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     const added = Object.values(row.pools).reduce((sum, v) => sum + v, 0);
     assert.equal(added, row.sum, row.month);
   }
 });
 
 test("the dollar side carries the same pools, and adds up too", () => {
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     const paid = Object.keys(row.pools);
     for (const pool of paid) {
       assert.notEqual(amountOf(row, pool, "usd"), undefined, row.month);
@@ -58,14 +58,14 @@ test("the dollar side carries the same pools, and adds up too", () => {
 
 test("every month priced has a price, so a gap never reads as free", () => {
   const price = PRICE as Record<string, number>;
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     assert.ok(price[row.month] > 0, row.month);
     assert.equal(row.btcUsd, price[row.month], row.month);
   }
 });
 
 test("dollars are that month's own price, so a month is never repriced", () => {
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     for (const [pool, sats] of Object.entries(row.pools)) {
       const own = toBtc(sats) * (PRICE as Record<string, number>)[row.month];
       assert.ok(
@@ -100,7 +100,7 @@ test("pool totals add up to the grand total", () => {
 
 test("a stack piles the month's own amount, floor to top, in either unit", () => {
   for (const unit of UNITS) {
-    for (const row of MONTHS) {
+    for (const row of BARS) {
       const stack = segments(row, unit);
       const top = stack[stack.length - 1];
       assert.ok(
@@ -115,7 +115,7 @@ test("a stack piles the month's own amount, floor to top, in either unit", () =>
 });
 
 test("a stack carries only the pools that were paid that month", () => {
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     const stack = segments(row);
     assert.equal(stack.length, Object.keys(row.pools).length, row.month);
     for (const segment of stack) {
@@ -126,7 +126,7 @@ test("a stack carries only the pools that were paid that month", () => {
 
 test("stack order follows the pool ranking, biggest on the floor", () => {
   const rank = new Map(POOLS.map((pool, index) => [pool.id, index]));
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     const order = segments(row).map((segment) => rank.get(segment.pool.id)!);
     assert.deepEqual(
       order,
@@ -137,7 +137,7 @@ test("stack order follows the pool ranking, biggest on the floor", () => {
 });
 
 test("shares are a percentage of the month, absent pools are zero", () => {
-  const row = MONTHS[MONTHS.length - 1];
+  const row = BARS[BARS.length - 1];
   const total = Object.keys(row.pools).reduce(
     (sum, pool) => sum + shareOfMonth(row, pool),
     0,
@@ -154,11 +154,11 @@ test("lifetime shares add up to a whole", () => {
 test("the axis clears the tallest column it has to draw, in either unit", () => {
   for (const unit of UNITS) {
     const whole = axisMax(null, unit);
-    assert.ok(whole >= Math.max(...MONTHS.map((row) => totalOf(row, unit))));
+    assert.ok(whole >= Math.max(...BARS.map((row) => totalOf(row, unit))));
     for (const pool of POOL_IDS) {
       const alone = axisMax(pool, unit);
       const tallest = Math.max(
-        ...MONTHS.map((row) => amountOf(row, pool, unit) ?? 0),
+        ...BARS.map((row) => amountOf(row, pool, unit) ?? 0),
       );
       assert.ok(alone >= tallest, `${pool} ${unit}`);
       assert.ok(alone <= whole, `${pool} ${unit}`);
@@ -167,7 +167,7 @@ test("the axis clears the tallest column it has to draw, in either unit", () => 
 });
 
 test("shares ignore the unit, since one price prices a whole month", () => {
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     for (const pool of Object.keys(row.pools)) {
       const btc = shareOfMonth(row, pool, "btc");
       const usd = shareOfMonth(row, pool, "usd");
@@ -178,7 +178,7 @@ test("shares ignore the unit, since one price prices a whole month", () => {
 
 test("a pool's dollar total is its own months, not the lot repriced", () => {
   for (const pool of POOLS) {
-    const added = MONTHS.reduce(
+    const added = BARS.reduce(
       (sum, row) => sum + (amountOf(row, pool.id, "usd") ?? 0),
       0,
     );
@@ -211,7 +211,7 @@ test("position is the plain ratio, so a band's height is its amount", () => {
 
 test("a stack's bands are exactly their own share of the plot", () => {
   const max = axisMax(null);
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     const drawn = segments(row).reduce(
       (sum, segment) =>
         sum +
@@ -225,7 +225,7 @@ test("a stack's bands are exactly their own share of the plot", () => {
 
 test("a stack's boundaries climb, so no band is drawn upside down", () => {
   const max = axisMax(null);
-  for (const row of MONTHS) {
+  for (const row of BARS) {
     for (const segment of segments(row)) {
       const bottom = position(segment.base, max);
       const top = position(segment.base + segment.value, max);
