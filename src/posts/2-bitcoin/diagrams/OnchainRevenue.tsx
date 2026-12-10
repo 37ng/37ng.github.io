@@ -20,9 +20,10 @@ import {
   stackOf,
   toBtc,
   type PoolSeries,
+  formatMonth,
   type StackRow,
 } from "../lib/pool-stack";
-import { PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
+import { BarLabel, PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
@@ -40,26 +41,6 @@ const SERIES = {
     text: "var(--color-signal-500)",
   },
 };
-
-const MONTH_NAMES = [
-  "jan",
-  "feb",
-  "mar",
-  "apr",
-  "may",
-  "jun",
-  "jul",
-  "aug",
-  "sep",
-  "oct",
-  "nov",
-  "dec",
-];
-
-function formatMonth(month: string): string {
-  const [year, index] = month.split("-");
-  return `${MONTH_NAMES[Number(index) - 1]} ${year}`;
-}
 
 interface OnchainRevenueProps {
   bars: RevenueBar[];
@@ -160,12 +141,7 @@ export function OnchainRevenue({
           </div>
           <div className="font-mono text-[9px] opacity-70">{footnote}</div>
         </div>
-        <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
-          <div>{formatMonth(row.month)}</div>
-          <div className="text-[9px] opacity-60">
-            #{formatHeight(row.firstBlock)}
-          </div>
-        </div>
+        <BarLabel row={row} />
       </div>
 
       <div className="mt-5 flex gap-2">

@@ -52,6 +52,7 @@ export function toPoolRows(
     const month = monthOf(bar.first_time);
     return {
       key: String(bar.first_block),
+      firstBlock: bar.first_block,
       month,
       endMonth: monthOf(bar.last_time),
       pools,
