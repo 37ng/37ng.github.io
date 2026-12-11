@@ -1,6 +1,6 @@
 ---
 title: "Bitcoin, and miners"
-description: "Miners' revenue - onchain, offchain and suspected"
+description: "Miners' income - onchain, offchain and suspected"
 date: "2026-12-04"
 feat: true
 tags: ["bitcoin", "crypto", "cryptocurrency"]
@@ -11,8 +11,8 @@ stageTone: "dark"
 
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
-import { OffchainRevenue } from "./diagrams/OffchainRevenue";
-import OnchainRevenue from "./diagrams/OnchainRevenue.astro";
+import { OffchainIncome } from "./diagrams/OffchainIncome";
+import OnchainIncome from "./diagrams/OnchainIncome.astro";
 import RevenueScale from "./diagrams/RevenueScale.astro";
 
 Bitcoin relies on miner for its life and security, miners are basic economic activities. Invest in compute, selling coins for a profit.
@@ -21,7 +21,7 @@ Currently, miners take two source of income, subsidy and transaction fee.
 
 Bitcoin's subsidy havles every 210000 blocks(~4 years). By the time of 33 halving(~year 2140), it will shrink to 0. Then transaction fee will be the only compensation for miners to secure the network.
 
-How does miners' revenue look like?
+How does miners' income look like?
 
 ## onchain
 
@@ -30,7 +30,7 @@ How does miners' revenue look like?
 Onchain fee is largely relying on subsidy.
 (by default show onchain tx fee, toggle to combine tx fee with subsidy)
 
-<OnchainRevenue />
+<OnchainIncome />
 
 What about offchain?
 
@@ -47,18 +47,18 @@ Tried mempool.space's service, paid ~155000 sats to accelerate a tx, the fee del
 
 Observed all published data, feeDelta highest is 30000sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
 
-## offchain revenue, observed
+## offchain income, observed
 
 those non-relayable txs.
 
-## offchain revenue, assumed
+## offchain income, assumed
 
 Evidently that's not all data. It would have business partnetship that might not published on api. Other pools might not publish data.(USDPool or something)
 
 so we try to find the pattern that could be offchain txs by observing mempool.space data.
 
 (read a month txs, blocks (read a few more in bq to get floor price),
-[chart of assumed revenue]
+[chart of assumed income]
 
 ## during cryptography crisis
 
@@ -70,4 +70,4 @@ difficulty 1 and txs fee(BTC-wise) is same as today.
 
 ## Summary
 
-<OffchainRevenue client:visible />
+<OffchainIncome client:visible />

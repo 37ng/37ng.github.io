@@ -42,19 +42,19 @@ const SERIES = {
   },
 };
 
-interface OnchainRevenueProps {
+interface OnchainIncomeProps {
   bars: RevenueBar[];
   poolRows: StackRow[];
   pools: PoolSeries[];
   blocksPerBar: number;
 }
 
-export function OnchainRevenue({
+export function OnchainIncome({
   bars,
   poolRows,
   pools,
   blocksPerBar,
-}: OnchainRevenueProps) {
+}: OnchainIncomeProps) {
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -109,7 +109,7 @@ export function OnchainRevenue({
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-        <span className="text-signal-500">BTC miner revenue, onchain</span>
+        <span className="text-signal-500">BTC miner income, onchain</span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(bars[0].month)} —{" "}
           {formatMonth(bars[bars.length - 1].endMonth)}
@@ -165,7 +165,7 @@ export function OnchainRevenue({
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner revenue per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `stacked by the pool that mined it${pool ? `, showing ${pool} alone` : ""}` : "block subsidy with transaction fees stacked on top"}.`}
+          aria-label={`Onchain miner income per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `stacked by the pool that mined it${pool ? `, showing ${pool} alone` : ""}` : "block subsidy with transaction fees stacked on top"}.`}
         >
           {ticks.map((tick) => (
             <div
@@ -390,4 +390,4 @@ function Legend() {
   );
 }
 
-export default OnchainRevenue;
+export default OnchainIncome;
