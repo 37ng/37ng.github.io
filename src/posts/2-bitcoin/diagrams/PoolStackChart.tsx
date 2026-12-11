@@ -428,6 +428,9 @@ function LegendItem({
           {absent ? "—" : formatValue(value, unit)}
           {!absent && <span className="ml-1 opacity-50">{unitMark(unit)}</span>}
         </span>
+        <span className="w-[7ch] shrink-0 text-right text-ink-200 opacity-70">
+          {absent ? "" : formatShare(share)}
+        </span>
       </button>
     </li>
   );
