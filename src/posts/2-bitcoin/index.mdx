@@ -31,18 +31,19 @@ Block subsidy has been the main resouce of income throughout the years.
 
 ## offchain, published
 
-In addition to onchain income, Miners get off the band as well.
+In addition to onchain income, Miners get income from other methods too.
 
-[mempool.space](https://mempool.space) can help accelerate transactions. Users pay a fee and specify a transaction hash and it pays the mining pools to include this transaction. It acts like a brokers between users and miners, so instead of sending another transaction, users can directly pay mempool.space to accelerate it. 
+[mempool.space](https://mempool.space) is a bitcoin block explorer that also help accelerate transactions. Users pay a fee and specify a transaction hash and it pays the mining pools to include this transaction. It acts like a brokers between users and miners, so instead of sending another transaction, users can directly pay mempool.space to accelerate it. This broker will take a big cut(e.g. a service requires 155000 sats, but the pool could get 30000 sats at most and regularly 300 sats(when it costs to include your transction) or even 0 when it costs nothing to include your transaction))
+
+The Chart shows the data from mempool.space. It shows the what miners get from participating in the off chain accelerations. It doesn't include what the brokers could get. 
+
+in that sense, miners don't get any money from this since the accelerated transactions would have not been included if not paid off the band. So this service benefits the brokers only.
+
+We use mempool.space open source data to calculate what would be the actual payments.
 
 <AcceleratorPools />
 
-<RevenueScale />
-
-Tried mempool.space's service, paid ~155000 sats to accelerate a tx, the fee delta(which is pools allocated to accelerate your tx) is 30000 sats. The actual fee boost is 0 so cost of pool is 0. since the tx has paid above the block's rate.
-[We find a formula to convert api data to actual payment]
-
-Observed all published data, feeDelta highest is 30000sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
+Observed all published data, `feeDelta` highest is 30000 sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
 
 ## offchain income, observed
 
@@ -67,6 +68,11 @@ difficulty 1 and txs fee(BTC-wise) is same as today.
 
 ## Summary
 
+
+##### draft
+
 <OffchainIncome client:visible />
 
 <BitcoinTimeline variant="post" />
+
+<RevenueScale />
