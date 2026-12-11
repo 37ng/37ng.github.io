@@ -13,7 +13,7 @@ import {
   topBlocks,
   Y_DECADES,
   type FlaggedBlock,
-} from "../lib/offchain-revenue";
+} from "../lib/offchain-income";
 
 const VB_W = 640;
 const VB_H = 244;

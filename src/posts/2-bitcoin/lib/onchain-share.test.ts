@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  annualFeeRevenueBtc,
-  annualRevenueBtc,
+  annualFeeIncomeBtc,
+  annualIncomeBtc,
   BARS,
   BARS_PER_YEAR,
   BLOCKS_PER_BAR,
@@ -38,26 +38,26 @@ test("supply converges just under 21 million", () => {
   assert.ok(final > 20_999_999);
 });
 
-test("the share is a year of revenue over the supply behind it", () => {
+test("the share is a year of income over the supply behind it", () => {
   const bar = BARS[BARS.length - 1];
-  const revenue =
+  const income =
     BARS_PER_YEAR * (bar.feeBtc + BLOCKS_PER_BAR * subsidyAt(bar.startHeight));
-  assert.ok(Math.abs(annualRevenueBtc(bar) - revenue) < 1e-6);
-  assert.equal(onchainShare(bar), (revenue / supplyAfter(bar)) * 100);
+  assert.ok(Math.abs(annualIncomeBtc(bar) - income) < 1e-6);
+  assert.equal(onchainShare(bar), (income / supplyAfter(bar)) * 100);
 });
 
 test("the price cancels: the share is the same at any BTC/USD", () => {
   const bar = BARS[BARS.length - 1];
   const share = onchainShare(bar);
   const marketCap = supplyAfter(bar) * bar.btcUsd;
-  const paidUsd = annualRevenueBtc(bar) * bar.btcUsd;
+  const paidUsd = annualIncomeBtc(bar) * bar.btcUsd;
   assert.ok(Math.abs((paidUsd / marketCap) * 100 - share) < 1e-9);
 });
 
 test("fees are a share of the same denominator, never larger than the total", () => {
   for (const bar of BARS) {
     assert.ok(feeOnlyShare(bar) <= onchainShare(bar));
-    assert.equal(annualFeeRevenueBtc(bar), BARS_PER_YEAR * bar.feeBtc);
+    assert.equal(annualFeeIncomeBtc(bar), BARS_PER_YEAR * bar.feeBtc);
   }
 });
 

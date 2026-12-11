@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadRevenueScale, revenueScale } from "./revenue-scale";
+import { loadIncomeScale, incomeScale } from "./income-scale";
 
 test("averages per block over bars present in both series", () => {
   const onchain = [
@@ -21,7 +21,7 @@ test("averages per block over bars present in both series", () => {
       fee_sats: 30,
     },
   ];
-  const scale = revenueScale(onchain, [{ first_block: 2, sum: 4 }]);
+  const scale = incomeScale(onchain, [{ first_block: 2, sum: 4 }]);
   assert.equal(scale.bars, 1);
   assert.equal(scale.firstBlock, 2);
   assert.equal(scale.lastBlock, 3);
@@ -31,7 +31,7 @@ test("averages per block over bars present in both series", () => {
 });
 
 test("real data: subsidy dwarfs fees, fees dwarf offchain", () => {
-  const scale = loadRevenueScale();
+  const scale = loadIncomeScale();
   assert.ok(scale.bars > 0);
   assert.ok(scale.subsidy > scale.fee * 10);
   assert.ok(scale.fee > scale.offchain * 1000);

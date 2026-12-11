@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { UnitToggle } from "./UnitToggle";
 import { formatHeight } from "../lib/bitcoin-timeline";
-import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
+import { formatAxis, sweepDelay } from "../lib/onchain-income";
 import {
   amountOf,
   axisMaxOf,

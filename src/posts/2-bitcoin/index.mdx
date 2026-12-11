@@ -13,7 +13,7 @@ import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainIncome } from "./diagrams/OffchainIncome";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
-import RevenueScale from "./diagrams/RevenueScale.astro";
+import IncomeScale from "./diagrams/IncomeScale.astro";
 
 Bitcoin serves as a (good) global store of value. 
 
@@ -37,7 +37,7 @@ In addition to onchain income, Miners get off the band as well.
 
 <AcceleratorPools />
 
-<RevenueScale />
+<IncomeScale />
 
 Tried mempool.space's service, paid ~155000 sats to accelerate a tx, the fee delta(which is pools allocated to accelerate your tx) is 30000 sats. The actual fee boost is 0 so cost of pool is 0. since the tx has paid above the block's rate.
 [We find a formula to convert api data to actual payment]

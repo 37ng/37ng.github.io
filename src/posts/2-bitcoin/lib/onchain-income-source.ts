@@ -5,12 +5,12 @@ import { poolSeries, toPoolRows } from "./onchain-pools";
 import {
   toBars,
   yearTicks,
-  type RevenueBar,
+  type IncomeBar,
   type SourcePayload,
-} from "./onchain-revenue";
+} from "./onchain-income";
 import type { PoolSeries, StackRow } from "./pool-stack";
 
-export const ONCHAIN_REVENUE_PATH =
+export const ONCHAIN_INCOME_PATH =
   "../bitcoin-private-blockspace/chain/onchain/onchain_revenue_by_height.json";
 
 const PRICE = price as Record<string, number>;
@@ -19,9 +19,9 @@ function readPayload(path: string): SourcePayload {
   return JSON.parse(readFileSync(path, "utf8")) as SourcePayload;
 }
 
-export function loadOnchainRevenue(
-  path: string = resolve(process.cwd(), ONCHAIN_REVENUE_PATH),
-): { source: string; blocksPerBar: number; bars: RevenueBar[] } {
+export function loadOnchainIncome(
+  path: string = resolve(process.cwd(), ONCHAIN_INCOME_PATH),
+): { source: string; blocksPerBar: number; bars: IncomeBar[] } {
   const payload = readPayload(path);
   return {
     source: payload.source,
@@ -31,7 +31,7 @@ export function loadOnchainRevenue(
 }
 
 export function loadOnchainPools(
-  path: string = resolve(process.cwd(), ONCHAIN_REVENUE_PATH),
+  path: string = resolve(process.cwd(), ONCHAIN_INCOME_PATH),
 ): {
   blocksPerBar: number;
   rows: StackRow[];

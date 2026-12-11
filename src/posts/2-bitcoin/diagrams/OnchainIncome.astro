@@ -2,10 +2,10 @@
 import { OnchainIncome } from "./OnchainIncome";
 import {
   loadOnchainPools,
-  loadOnchainRevenue,
-} from "../lib/onchain-revenue-source";
+  loadOnchainIncome,
+} from "../lib/onchain-income-source";
 
-const { bars, blocksPerBar } = loadOnchainRevenue();
+const { bars, blocksPerBar } = loadOnchainIncome();
 const { rows, pools } = loadOnchainPools();
 ---
 

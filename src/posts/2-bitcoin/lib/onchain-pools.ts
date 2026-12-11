@@ -1,4 +1,4 @@
-import { monthOf, type SourcePayload } from "./onchain-revenue";
+import { monthOf, type SourcePayload } from "./onchain-income";
 import {
   rankPools,
   SERIES_SLOTS,

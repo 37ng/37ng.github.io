@@ -11,9 +11,9 @@ import {
   inUnit,
   sweepDelay,
   yearTicks,
-  type RevenueBar,
+  type IncomeBar,
   type Unit,
-} from "../lib/onchain-revenue";
+} from "../lib/onchain-income";
 import {
   axisMaxOf,
   axisTicks as poolAxisTicks,
@@ -43,7 +43,7 @@ const SERIES = {
 };
 
 interface OnchainIncomeProps {
-  bars: RevenueBar[];
+  bars: IncomeBar[];
   poolRows: StackRow[];
   pools: PoolSeries[];
   blocksPerBar: number;
@@ -316,7 +316,7 @@ function Column({
   active,
   onCursor,
 }: {
-  row: RevenueBar;
+  row: IncomeBar;
   index: number;
   count: number;
   unit: Unit;

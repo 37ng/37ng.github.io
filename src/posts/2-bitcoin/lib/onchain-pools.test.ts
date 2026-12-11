@@ -6,7 +6,7 @@ import {
   toPoolRows,
   UNATTRIBUTED,
 } from "./onchain-pools.ts";
-import type { SourcePayload } from "./onchain-revenue.ts";
+import type { SourcePayload } from "./onchain-income.ts";
 import { stackOf, totalOf } from "./pool-stack.ts";
 
 const share = (pool: string, subsidy: number, fee: number) => ({
@@ -77,7 +77,7 @@ test("small pools fold into other pools, unmatched blocks into unattributed", ()
   });
 });
 
-test("named pools rank by revenue, then other pools, then unattributed", () => {
+test("named pools rank by income, then other pools, then unattributed", () => {
   const pools = poolSeries(toPoolRows(PAYLOAD, PRICE, 2));
   assert.deepEqual(
     pools.map((pool) => pool.id),

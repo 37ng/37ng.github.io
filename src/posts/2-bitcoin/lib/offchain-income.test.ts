@@ -6,7 +6,7 @@ import {
   MONTH,
   monthFraction,
   monthStats,
-} from "./offchain-revenue.ts";
+} from "./offchain-income.ts";
 
 test("every row matches the formula the figure prints", () => {
   for (const b of MONTH.blocks) {

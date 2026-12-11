@@ -40,7 +40,7 @@ export interface SourcePayload {
   bars: SourceBar[];
 }
 
-export interface RevenueBar {
+export interface IncomeBar {
   month: string;
   endMonth: string;
   firstBlock: number;
@@ -54,7 +54,7 @@ export interface RevenueBar {
 export function toBars(
   payload: SourcePayload,
   price: Record<string, number>,
-): RevenueBar[] {
+): IncomeBar[] {
   return [...payload.bars]
     .sort((a, b) => a.first_block - b.first_block)
     .map((row) => ({
@@ -73,33 +73,33 @@ export function monthOf(unixSeconds: number): string {
   return new Date(unixSeconds * 1000).toISOString().slice(0, 7);
 }
 
-export function revenueBtc(row: RevenueBar, mode: Mode): number {
+export function incomeBtc(row: IncomeBar, mode: Mode): number {
   return mode === "fee" ? row.feeBtc : row.feeBtc + row.subsidyBtc;
 }
 
 export function inUnit(
   btc: number,
-  row: RevenueBar,
+  row: IncomeBar,
   unit: Unit,
 ): number | null {
   if (unit === "btc") return btc;
   return row.btcUsd === null ? null : btc * row.btcUsd;
 }
 
-export function annualizedShare(btc: number, row: RevenueBar): number {
+export function annualizedShare(btc: number, row: IncomeBar): number {
   if (row.blocks === 0) return 0;
   const perYear = (btc * BLOCKS_PER_YEAR) / row.blocks;
   return (perYear / supplyAt(row.lastBlock + 1)) * 100;
 }
 
-export function feeShareOfRevenue(row: RevenueBar): number {
+export function feeShareOfIncome(row: IncomeBar): number {
   const total = row.feeBtc + row.subsidyBtc;
   return total === 0 ? 0 : (row.feeBtc / total) * 100;
 }
 
-export function axisMax(bars: RevenueBar[], mode: Mode, unit: Unit): number {
+export function axisMax(bars: IncomeBar[], mode: Mode, unit: Unit): number {
   const top = bars.reduce(
-    (max, row) => Math.max(max, inUnit(revenueBtc(row, mode), row, unit) ?? 0),
+    (max, row) => Math.max(max, inUnit(incomeBtc(row, mode), row, unit) ?? 0),
     0,
   );
   const step = axisStep(top);
@@ -151,7 +151,7 @@ export function formatDollars(usd: number): string {
 export { formatShare };
 
 export function yearTicks(
-  bars: RevenueBar[],
+  bars: IncomeBar[],
 ): { index: number; year: string }[] {
   const halvings = bars.flatMap((row, index) =>
     index === 0 || row.firstBlock % BLOCKS_PER_HALVING === 0

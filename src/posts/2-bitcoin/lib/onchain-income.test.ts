@@ -4,16 +4,16 @@ import { BLOCKS_PER_YEAR, supplyAt } from "./bitcoin-timeline.ts";
 import {
   annualizedShare,
   axisMax,
-  feeShareOfRevenue,
+  feeShareOfIncome,
   formatAmount,
   formatDollars,
   inUnit,
-  revenueBtc,
+  incomeBtc,
   sweepDelay,
   toBars,
   yearTicks,
   type SourcePayload,
-} from "./onchain-revenue.ts";
+} from "./onchain-income.ts";
 
 const PAYLOAD: SourcePayload = {
   source: "test",
@@ -61,8 +61,8 @@ test("bars come out sorted by height, in BTC, with their month's price or null",
 
 test("fee mode leaves the subsidy out, total mode adds it", () => {
   const [row] = toBars(PAYLOAD, PRICE);
-  assert.equal(revenueBtc(row, "fee"), row.feeBtc);
-  assert.equal(revenueBtc(row, "total"), row.feeBtc + row.subsidyBtc);
+  assert.equal(incomeBtc(row, "fee"), row.feeBtc);
+  assert.equal(incomeBtc(row, "total"), row.feeBtc + row.subsidyBtc);
 });
 
 test("usd needs a price; without one the value is unknown, not zero", () => {
@@ -84,10 +84,10 @@ test("annualized share scales by blocks mined, so a short bar is fair", () => {
   assert.equal(annualizedShare(row.feeBtc / 2, half), expected);
 });
 
-test("fee share of revenue is fees over fees plus subsidy", () => {
+test("fee share of income is fees over fees plus subsidy", () => {
   const [row] = toBars(PAYLOAD, PRICE);
   assert.equal(
-    feeShareOfRevenue(row),
+    feeShareOfIncome(row),
     (row.feeBtc / (row.feeBtc + row.subsidyBtc)) * 100,
   );
 });

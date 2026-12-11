@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import priceRaw from "../data/price.json";
-import { monthOf } from "./onchain-revenue";
+import { monthOf } from "./onchain-income";
 import {
   axisMaxOf,
   grandTotalOf,

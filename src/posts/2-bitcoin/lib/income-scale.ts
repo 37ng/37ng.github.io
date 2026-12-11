@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ONCHAIN_REVENUE_PATH } from "./onchain-revenue-source";
+import { ONCHAIN_INCOME_PATH } from "./onchain-income-source";
 import { ACCELERATOR_POOLS_PATH } from "./accelerator-pools";
 
 interface OnchainBar {
@@ -17,7 +17,7 @@ interface OffchainBar {
   sum: number;
 }
 
-export interface RevenueScale {
+export interface IncomeScale {
   bars: number;
   blocks: number;
   firstBlock: number;
@@ -29,10 +29,10 @@ export interface RevenueScale {
   offchain: number;
 }
 
-export function revenueScale(
+export function incomeScale(
   onchain: OnchainBar[],
   offchain: OffchainBar[],
-): RevenueScale {
+): IncomeScale {
   const byFirst = new Map(onchain.map((bar) => [bar.first_block, bar]));
   const pairs = offchain.flatMap((off) => {
     const on = byFirst.get(off.first_block);
@@ -57,11 +57,11 @@ export function revenueScale(
   };
 }
 
-export function loadRevenueScale(): RevenueScale {
+export function loadIncomeScale(): IncomeScale {
   const read = (path: string) =>
     JSON.parse(readFileSync(resolve(process.cwd(), path), "utf8"));
-  return revenueScale(
-    read(ONCHAIN_REVENUE_PATH).bars,
+  return incomeScale(
+    read(ONCHAIN_INCOME_PATH).bars,
     read(ACCELERATOR_POOLS_PATH).bars,
   );
 }

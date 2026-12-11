@@ -135,20 +135,20 @@ export function supplyAfter(bar: Bar): number {
   return supplyAt(bar.startHeight + BLOCKS_PER_BAR);
 }
 
-export function annualRevenueBtc(bar: Bar): number {
+export function annualIncomeBtc(bar: Bar): number {
   return BARS_PER_YEAR * (bar.feeBtc + subsidyBtcOverBar(bar));
 }
 
-export function annualFeeRevenueBtc(bar: Bar): number {
+export function annualFeeIncomeBtc(bar: Bar): number {
   return BARS_PER_YEAR * bar.feeBtc;
 }
 
 export function onchainShare(bar: Bar): number {
-  return (annualRevenueBtc(bar) / supplyAfter(bar)) * 100;
+  return (annualIncomeBtc(bar) / supplyAfter(bar)) * 100;
 }
 
 export function feeOnlyShare(bar: Bar): number {
-  return (annualFeeRevenueBtc(bar) / supplyAfter(bar)) * 100;
+  return (annualFeeIncomeBtc(bar) / supplyAfter(bar)) * 100;
 }
 
 export function formatShare(percent: number): string {

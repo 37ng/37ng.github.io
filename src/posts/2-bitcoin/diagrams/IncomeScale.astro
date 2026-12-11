@@ -1,9 +1,9 @@
 ---
-import { monthOf } from "../lib/onchain-revenue";
+import { monthOf } from "../lib/onchain-income";
 import { formatMonth } from "../lib/pool-stack";
-import { loadRevenueScale } from "../lib/revenue-scale";
+import { loadIncomeScale } from "../lib/income-scale";
 
-const s = loadRevenueScale();
+const s = loadIncomeScale();
 const total = s.subsidy + s.fee + s.offchain;
 const pct = (v: number) => (v / total) * 100;
 const btc = (sats: number) => (sats / 1e8).toFixed(3) + " BTC";

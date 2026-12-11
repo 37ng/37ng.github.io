@@ -1,4 +1,4 @@
-import data from "../data/pseudo-offchain-revenue-jan2023.json";
+import data from "../data/pseudo-offchain-income-jan2023.json";
 
 export interface FlaggedBlock {
   h: number;
