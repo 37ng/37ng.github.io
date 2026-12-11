@@ -35,7 +35,7 @@ In addition to onchain income, Miners get income from other methods too.
 
 [mempool.space](https://mempool.space) is a bitcoin block explorer that also help accelerate transactions. Users pay a fee and specify a transaction hash and it pays the mining pools to include this transaction. It acts like a brokers between users and miners, so instead of sending another transaction, users can directly pay mempool.space to accelerate it. This broker will take a big cut(e.g. a service requires 155000 sats, but the pool could get 30000 sats at most and regularly 300 sats(when it costs to include your transction) or even 0 when it costs nothing to include your transaction))
 
-The Chart shows the data from mempool.space. It shows the what miners get from participating in the off chain accelerations. It doesn't include what the brokers could get. 
+The Chart shows the data from mempool.space. It shows the what miners get from participating in the off chain accelerations. It doesn't include what the brokers could get.
 
 Tried mempool.space's service, paid ~155000 sats to accelerate a tx, the fee delta(which is pools allocated to accelerate your tx) is 30000 sats. The actual fee boost is 0 so cost of pool is 0. since the tx has paid above the block's rate.
 [We find a formula to convert api data to actual payment]
@@ -77,9 +77,11 @@ difficulty 1 and txs fee(BTC-wise) is same as today.
 <OffchainIncome client:visible />
 
 pseudo chart in the main stage
+
 <BitcoinTimeline variant="post" />
 
 pseudo data that works as summary
-<OffchainIncome client:visible /> 
+
+<OffchainIncome client:visible />
 
 <RevenueScale />
