@@ -11,7 +11,7 @@ stageTone: "dark"
 
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
-import { OffchainAssumed } from "./diagrams/OffchainAssumed";
+import { OffchainNonPublished } from "./diagrams/OffchainNonPublished";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 import RevenueScale from "./diagrams/RevenueScale.astro";
 
@@ -49,14 +49,14 @@ We use mempool.space open source data to calculate what would be the actual paym
 
 Observed all published data, `feeDelta` highest is 30000 sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
 
-## offchain income, assumed
+## offchain income, non-published
 
 Evidently that's not all data. It would have business partnetship that might not published on api. Other pools might not publish data.(USDPool or something)
 
 so we try to find the pattern that could be offchain txs by observing mempool.space data.
 
 (read a month txs, blocks (read a few more in bq to get floor price),
-[chart of assumed income]
+[chart of non-published income]
 
 ## offchain income, non-relayable transactions
 
@@ -84,6 +84,6 @@ pseudo chart in the main stage
 
 pseudo data that works as summary
 
-<OffchainAssumed client:visible />
+<OffchainNonPublished client:visible />
 
 <RevenueScale />
