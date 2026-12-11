@@ -1,0 +1,174 @@
+---
+interface Props {
+  note?: string;
+}
+
+const { note } = Astro.props;
+const id = `note-${crypto.randomUUID().slice(0, 8)}`;
+---
+
+<span class="note"
+  ><button type="button" class="note-term" popovertarget={id}><slot /></button
+  ><span id={id} popover class="note-bubble" role="note"
+    >{note ?? <slot name="note" />}</span
+  ></span
+>
+
+<style is:global>
+  .note-term {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: inherit;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--accent-dark, var(--color-signal-600));
+    text-underline-offset: 0.28em;
+    transition:
+      background-color 120ms steps(3, jump-end),
+      text-decoration-color 120ms steps(3, jump-end);
+  }
+  .note-term:hover {
+    color: var(--color-ink-50);
+    text-decoration-style: solid;
+  }
+  .note-term[aria-expanded="true"],
+  .note-term:has(+ .note-bubble:popover-open) {
+    color: var(--color-ink-50);
+    text-decoration-style: solid;
+    background-color: var(--accent-glow, var(--color-signal-glow));
+  }
+
+  .note-bubble {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 24px));
+    padding: 0.7rem 0.9rem;
+    overflow: visible;
+    background: var(--color-ink-900);
+    color: var(--color-ink-200);
+    border: 1px solid var(--color-ink-600);
+    box-shadow: 3px 3px 0 0 var(--accent-dark, var(--color-signal-600));
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    text-align: left;
+    opacity: 0;
+    translate: 0 var(--note-shift, 4px);
+    transition:
+      opacity 140ms steps(3, jump-end),
+      translate 140ms steps(3, jump-end),
+      overlay 140ms allow-discrete,
+      display 140ms allow-discrete;
+  }
+  .note-bubble:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .note-bubble:popover-open {
+      opacity: 0;
+      translate: 0 var(--note-shift, 4px);
+    }
+  }
+  .note-bubble::before {
+    content: "";
+    position: absolute;
+    left: var(--note-caret, 1rem);
+    width: 9px;
+    height: 9px;
+    margin-left: -5px;
+    background: var(--color-ink-900);
+    border: 1px solid var(--color-ink-600);
+    rotate: 45deg;
+  }
+  .note-bubble[data-side="bottom"]::before {
+    top: -5px;
+    border-right: none;
+    border-bottom: none;
+  }
+  .note-bubble[data-side="top"] {
+    --note-shift: -4px;
+  }
+  .note-bubble[data-side="top"]::before {
+    bottom: -5px;
+    border-left: none;
+    border-top: none;
+  }
+  .note-bubble a {
+    color: var(--color-ink-50);
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink-600);
+    text-underline-offset: 0.2em;
+  }
+  .note-bubble a:hover {
+    text-decoration-color: var(--accent-dark, var(--color-signal-600));
+  }
+  .note-bubble code {
+    font-size: 0.85em;
+  }
+</style>
+
+<script>
+  const GAP = 10;
+  const EDGE = 12;
+
+  function place(bubble: HTMLElement) {
+    const term = bubble.previousElementSibling as HTMLElement | null;
+    if (!term) return;
+    const rects = [...term.getClientRects()];
+    const r = rects[0] ?? term.getBoundingClientRect();
+    const w = bubble.offsetWidth;
+    const h = bubble.offsetHeight;
+    const vw = document.documentElement.clientWidth;
+    const below = window.innerHeight - r.bottom;
+    const side = below < h + GAP + EDGE && r.top > below ? "top" : "bottom";
+    const center = r.left + r.width / 2;
+    const left = Math.min(Math.max(center - w / 2, EDGE), vw - w - EDGE);
+    const top = side === "bottom" ? r.bottom + GAP : r.top - GAP - h;
+    bubble.dataset.side = side;
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${top}px`;
+    const caret = Math.min(Math.max(center - left, 12), w - 12);
+    bubble.style.setProperty("--note-caret", `${caret}px`);
+  }
+
+  function openBubbles() {
+    return document.querySelectorAll<HTMLElement>(".note-bubble:popover-open");
+  }
+
+  document.addEventListener(
+    "beforetoggle",
+    (event) => {
+      const bubble = event.target as HTMLElement;
+      if (!bubble.classList?.contains("note-bubble")) return;
+      if ((event as ToggleEvent).newState === "open")
+        requestAnimationFrame(() => place(bubble));
+    },
+    true,
+  );
+
+  const reposition = () => openBubbles().forEach(place);
+  window.addEventListener("scroll", reposition, {
+    passive: true,
+    capture: true,
+  });
+  window.addEventListener("resize", reposition, { passive: true });
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape") return;
+      const open = openBubbles();
+      if (!open.length) return;
+      event.preventDefault();
+      open.forEach((b) => b.hidePopover());
+    },
+    true,
+  );
+</script>

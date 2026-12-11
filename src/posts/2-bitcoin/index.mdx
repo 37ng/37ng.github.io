@@ -9,6 +9,7 @@ color: "#F7941D"
 stageTone: "dark"
 ---
 
+import Note from "../../components/Note.astro";
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainAssumeFromPublished } from "./diagrams/OffchainAssumeFromPublished";
@@ -16,7 +17,7 @@ import OnchainIncome from "./diagrams/OnchainIncome.astro";
 
 Bitcoin serves as a (good) global store of value.
 
-A common concern is sustainability: Bitcoin rewards miners for its liveness and security, but its economic model may lead to diminishing rewards. Miners rely on two sources of income: block subsidy and transaction fees. The block subsidy is halved every 4 years, so over time, miners will increasingly rely on transaction fees, which will become their sole source of income around year 2140, when the block subsidy reaches 0.
+A common concern is sustainability: Bitcoin rewards miners for its liveness and security, but its economic model may lead to diminishing rewards. Miners rely on two sources of income: <Note note="Newly minted bitcoin the miner awards itself in each block. It started at 50 BTC and halves every 210,000 blocks.">block subsidy</Note> and transaction fees. The block subsidy is halved every 4 years, so over time, miners will increasingly rely on transaction fees, which will become their sole source of income around year 2140, when the block subsidy reaches 0.
 
 How does miner income look? Can transaction fees sustain the network?
 
