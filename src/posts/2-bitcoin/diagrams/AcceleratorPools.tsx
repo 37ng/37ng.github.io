@@ -90,19 +90,14 @@ export function AcceleratorPools({
       ? (amountOf(row, pool, unit) ?? 0)
       : totalOf(row, unit)
     : inUnit(row.paid, row, unit);
-  const caption = expanded
-    ? pool
-      ? `${pool}, ${formatShare(shareOfMonth(row, pool, unit))} of the bar`
-      : "paid to pools"
-    : "paid by users";
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <span className="text-signal-500">
           {expanded
-            ? "BTC offchain miner income through mempool.space"
-            : "BTC offchain fee, published by mempool.space"}
+            ? "BTC offchain miner income, routed through mempool.space"
+            : "BTC offchain income, collected by mempool.space"}
         </span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(rows[0].month)} —{" "}
@@ -115,9 +110,6 @@ export function AcceleratorPools({
           <div className="flex flex-wrap items-baseline gap-x-3 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
             <UnitToggle unit={unit} onChange={setUnit} />
             <span>{formatValue(value, unit)}</span>
-          </div>
-          <div className="font-mono text-[9px] tabular-nums opacity-70">
-            {caption}
           </div>
           <div className="font-mono text-[9px] opacity-70">{footnote}</div>
         </div>
