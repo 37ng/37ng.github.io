@@ -291,12 +291,10 @@ function Column({
         />
       )}
       <div
-        className="chart-move absolute inset-x-0 bottom-0"
+        className="chart-move absolute inset-x-px bottom-0 border border-b-0"
         style={{
           height: `${height * 100}%`,
-          background: active
-            ? "var(--color-signal-600)"
-            : "var(--color-signal-500)",
+          borderColor: active ? "var(--color-ink-100)" : "var(--color-ink-400)",
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
