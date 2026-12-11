@@ -42,19 +42,19 @@ const SERIES = {
   },
 };
 
-interface OnchainRevenueProps {
+interface OnchainIncomeProps {
   bars: RevenueBar[];
   poolRows: StackRow[];
   pools: PoolSeries[];
   blocksPerBar: number;
 }
 
-export function OnchainRevenue({
+export function OnchainIncome({
   bars,
   poolRows,
   pools,
   blocksPerBar,
-}: OnchainRevenueProps) {
+}: OnchainIncomeProps) {
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -390,4 +390,4 @@ function Legend() {
   );
 }
 
-export default OnchainRevenue;
+export default OnchainIncome;
