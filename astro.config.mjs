@@ -6,12 +6,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { unified, rehypeHeadingIds } from "@astrojs/markdown-remark";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import remarkHideDraft from "./src/plugins/remark-hide-draft.mjs";
 
 export default defineConfig({
   site: "https://37ng.github.io",
   integrations: [react(), mdx()],
   markdown: {
     processor: unified({
+      remarkPlugins: [remarkHideDraft],
       rehypePlugins: [
         rehypeHeadingIds,
         [
