@@ -1,0 +1,8 @@
+---
+import { NonRelayable } from "./NonRelayable";
+import { readNonRelayable } from "../lib/non-relayable-source";
+
+const { barBlocks, bars } = readNonRelayable();
+---
+
+<NonRelayable client:visible bars={bars} barBlocks={barBlocks} />
