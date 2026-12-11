@@ -11,7 +11,7 @@ stageTone: "dark"
 
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
-import { OffchainIncome } from "./diagrams/OffchainIncome";
+import { OffchainAssumed } from "./diagrams/OffchainAssumed";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 import RevenueScale from "./diagrams/RevenueScale.astro";
 
@@ -58,14 +58,13 @@ so we try to find the pattern that could be offchain txs by observing mempool.sp
 (read a month txs, blocks (read a few more in bq to get floor price),
 [chart of assumed income]
 
-
-## offchain income, observed
+## offchain income, non-relayable transactions
 
 Other than the data published by mempool.space, there are other easy-to-catch offchain activities: non-relayable txs.
 
 These are transactions that follow Bitcoin's consensus rules but ordinary nodes won't accept into their mempools or forward to other nodes, often because they don't meet relay policies such as the minimum fee rate. A miner can still include one if it receives it directly or through a private channel. Comparing transactions found in blocks with public mempool data may reveal such cases, although a transaction missing from one mempool feed isn't proof that it was non-relayable; it may simply have arrived late or been missed.
 
-
+We treat non-relayable txs as paid off band. A slice of the pre-Core 30 OP_RETURN txs may have reached miners through Libre Relay, a few dozen nodes that peer with each other preferentially, so not every one of them is a private deal.
 
 ## during cryptography crisis
 
@@ -85,6 +84,6 @@ pseudo chart in the main stage
 
 pseudo data that works as summary
 
-<OffchainIncome client:visible />
+<OffchainAssumed client:visible />
 
 <RevenueScale />

@@ -16,6 +16,6 @@ In the accelerator history API, `feeDelta` is the user's max bid and `bidBoost` 
 
 What users paid: the checkout charges `feeDelta + mempoolBaseFee + vsizeFee` (accelerate-checkout.component.ts), non-refundable. The history API omits the last two, so the pipeline applies the estimate API's 2026-12 quotes to every acceleration: 75,000 sats base, plus 50,000 sats above 1,000 vB. The data's `paid` is that sum, and `paid − sum` is mempool.space's share.
 
-## offchain, observed
+## offchain, non-relayable transactions
 
 detect non-relayable transactions.
