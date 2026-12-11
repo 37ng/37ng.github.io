@@ -4,6 +4,7 @@ import {
   BARS,
   BLOCKS_PER_BAR,
   POOLS,
+  paidAxisMax,
   yearTicks,
 } from "../lib/accelerator-pools";
 ---
@@ -14,4 +15,5 @@ import {
   pools={POOLS}
   years={yearTicks()}
   blocksPerBar={BLOCKS_PER_BAR}
+  paidCeiling={{ btc: paidAxisMax("btc"), usd: paidAxisMax("usd") }}
 />

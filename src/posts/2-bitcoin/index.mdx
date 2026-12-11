@@ -15,7 +15,7 @@ import { OffchainIncome } from "./diagrams/OffchainIncome";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 import RevenueScale from "./diagrams/RevenueScale.astro";
 
-Bitcoin serves as a (good) global store of value. 
+Bitcoin serves as a (good) global store of value.
 
 A common concern is sustainability: Bitcoin rewards miners for its liveness and security, but its economic model may lead to diminishing rewards. Miners rely on two sources of income: block subsidy and transaction fees. The block subsidy is halved every 4 years, so over time, miners will increasingly rely on transaction fees, which will become their sole source of income around year 2140, when the block subsidy reaches 0.
 
@@ -37,6 +37,10 @@ In addition to onchain income, Miners get income from other methods too.
 
 The Chart shows the data from mempool.space. It shows the what miners get from participating in the off chain accelerations. It doesn't include what the brokers could get. 
 
+Tried mempool.space's service, paid ~155000 sats to accelerate a tx, the fee delta(which is pools allocated to accelerate your tx) is 30000 sats. The actual fee boost is 0 so cost of pool is 0. since the tx has paid above the block's rate.
+[We find a formula to convert api data to actual payment]
+
+Observed all published data, feeDelta highest is 30000 sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
 in that sense, miners don't get any money from this since the accelerated transactions would have not been included if not paid off the band. So this service benefits the brokers only.
 
 We use mempool.space open source data to calculate what would be the actual payments.
@@ -68,11 +72,14 @@ difficulty 1 and txs fee(BTC-wise) is same as today.
 
 ## Summary
 
-
 ##### draft
 
 <OffchainIncome client:visible />
 
+pseudo chart in the main stage
 <BitcoinTimeline variant="post" />
+
+pseudo data that works as summary
+<OffchainIncome client:visible /> 
 
 <RevenueScale />

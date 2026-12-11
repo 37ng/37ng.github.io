@@ -14,6 +14,9 @@ import {
   grandTotal,
   lifetimeShare,
   BARS,
+  brokerOf,
+  paidAxisMax,
+  paidOf,
   POOLS,
   poolTotal,
   position,
@@ -282,4 +285,25 @@ test("a share too small to round is marked, not shown as zero", () => {
 test("months read as a name and a year", () => {
   assert.equal(formatMonth("2024-01"), "jan 2024");
   assert.equal(formatMonth("2026-08"), "aug 2026");
+});
+
+test("users pay at least what the pools took, and the rest is mempool.space's", () => {
+  for (const row of BARS) {
+    for (const unit of UNITS) {
+      assert.ok(brokerOf(row, unit) > 0, row.month);
+      assert.ok(
+        Math.abs(totalOf(row, unit) + brokerOf(row, unit) - paidOf(row, unit)) <
+          1e-6,
+        row.month,
+      );
+    }
+  }
+});
+
+test("the payment axis clears the tallest bar, in either unit", () => {
+  for (const unit of UNITS) {
+    const top = Math.max(...BARS.map((row) => paidOf(row, unit)));
+    assert.ok(paidAxisMax(unit) >= top);
+    assert.ok(paidAxisMax(unit) < top * 2.5);
+  }
 });

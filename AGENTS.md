@@ -1,8 +1,12 @@
 Instructions for AI agents, curated by humans.
 
-# rules
+# architecture 
 
--
+## main stage
+
+the "hero page" but the setting can be switched when user hover over post cards.
+
+# rules
 
 - never comments on code, comments are only edited by human.
 
