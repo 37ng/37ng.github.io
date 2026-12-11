@@ -5,11 +5,15 @@ import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
 import {
   axisMaxOf,
   axisTicks,
+  amountOf,
   formatMonth,
+  formatShare,
   formatValue,
   position,
+  shareOfMonth,
   stackOf,
   toBtc,
+  totalOf,
   type PoolSeries,
   type Unit,
 } from "../lib/pool-stack";
@@ -24,20 +28,6 @@ import {
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
-const BROKER_TONE = 0.6;
-const SERIES = {
-  pools: {
-    color: "var(--color-signal-500)",
-    tone: 1,
-    text: "var(--color-signal-500)",
-  },
-  broker: {
-    color: "currentColor",
-    tone: BROKER_TONE,
-    activeTone: BROKER_TONE + 0.25,
-    text: `color-mix(in srgb, var(--color-ink-300) ${BROKER_TONE * 100}%, transparent)`,
-  },
-};
 
 interface AcceleratorPoolsProps {
   rows: AcceleratorRow[];
@@ -95,20 +85,24 @@ export function AcceleratorPools({
   }, [expanded]);
   const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
-  const parts = [
-    { label: "to pools", sats: row.sum, series: SERIES.pools },
-    {
-      label: "to mempool.space",
-      sats: row.paid - row.sum,
-      series: SERIES.broker,
-    },
-  ];
+  const value = expanded
+    ? pool
+      ? (amountOf(row, pool, unit) ?? 0)
+      : totalOf(row, unit)
+    : inUnit(row.paid, row, unit);
+  const caption = expanded
+    ? pool
+      ? `${pool}, ${formatShare(shareOfMonth(row, pool, unit))} of the bar`
+      : "paid to pools"
+    : "paid by users";
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <span className="text-signal-500">
-          BTC offchain fee, published by mempool.space
+          {expanded
+            ? "BTC offchain miner income through mempool.space"
+            : "BTC offchain paid to mempool.space"}
         </span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(rows[0].month)} —{" "}
@@ -120,24 +114,10 @@ export function AcceleratorPools({
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
             <UnitToggle unit={unit} onChange={setUnit} />
-            {parts.map((part, index) => (
-              <span
-                key={part.label}
-                className="inline-flex items-baseline whitespace-nowrap"
-              >
-                {index > 0 && <span className="mr-3 opacity-35">+</span>}
-                <span
-                  aria-label={part.label}
-                  style={{ color: part.series.text }}
-                >
-                  {formatValue(inUnit(part.sats, row, unit), unit)}
-                </span>
-              </span>
-            ))}
+            <span>{formatValue(value, unit)}</span>
           </div>
           <div className="font-mono text-[9px] tabular-nums opacity-70">
-            {formatValue(inUnit(row.paid, row, unit), unit)}{" "}
-            {unit === "btc" ? "btc" : "usd"} paid by users
+            {caption}
           </div>
           <div className="font-mono text-[9px] opacity-70">{footnote}</div>
         </div>
@@ -165,7 +145,7 @@ export function AcceleratorPools({
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Accelerator payments per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `the pools' share stacked by the pool that took it${pool ? `, showing ${pool} alone` : ""}` : "what users paid, split into the pools' share and mempool.space's"}.`}
+          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `what mempool.space paid pools, stacked by pool${pool ? `, showing ${pool} alone` : ""}` : "what users paid mempool.space"}.`}
         >
           {ticks.map((tick) => (
             <div
@@ -268,9 +248,7 @@ export function AcceleratorPools({
               onToggle={togglePool}
               onClear={() => setPool(null)}
             />
-          ) : (
-            <Legend />
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -303,10 +281,7 @@ function Column({
   active: boolean;
   onCursor: (index: number) => void;
 }) {
-  const toPools = inUnit(row.sum, row, unit);
-  const paid = inUnit(row.paid, row, unit);
-  const poolsHeight = position(toPools, ceiling);
-  const paidHeight = position(paid, ceiling);
+  const height = position(inUnit(row.paid, row, unit), ceiling);
   const sweep = `${sweepDelay(index, count)}ms`;
 
   return (
@@ -326,45 +301,13 @@ function Column({
       <div
         className="chart-move absolute inset-x-0 bottom-0"
         style={{
-          height: `${poolsHeight * 100}%`,
-          background: active ? "var(--color-signal-600)" : SERIES.pools.color,
+          height: `${height * 100}%`,
+          background: active
+            ? "var(--color-signal-600)"
+            : "var(--color-signal-500)",
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
-      <div
-        className="chart-move absolute inset-x-0"
-        style={{
-          bottom: `${poolsHeight * 100}%`,
-          height: `${(paidHeight - poolsHeight) * 100}%`,
-          background: SERIES.broker.color,
-          opacity: active ? SERIES.broker.activeTone : SERIES.broker.tone,
-          transitionDelay: `${sweep}, ${sweep}, 0ms`,
-        }}
-      />
-    </div>
-  );
-}
-
-function Legend() {
-  const items = [
-    { label: "to pools", series: SERIES.pools },
-    { label: "to mempool.space", series: SERIES.broker },
-  ];
-  return (
-    <div className="mt-5 flex gap-4 font-mono text-[10px]">
-      {items.map((item) => (
-        <span key={item.label} className="flex items-baseline gap-1.5">
-          <span
-            className="h-2 w-2 shrink-0 translate-y-[-1px]"
-            style={{
-              background: item.series.color,
-              opacity: item.series.tone,
-            }}
-            aria-hidden="true"
-          />
-          {item.label}
-        </span>
-      ))}
     </div>
   );
 }
