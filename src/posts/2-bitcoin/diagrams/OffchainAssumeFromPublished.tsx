@@ -37,7 +37,7 @@ interface Placed extends FlaggedBlock {
   py: number;
 }
 
-export function OffchainNonPublished() {
+export function OffchainAssumeFromPublished() {
   const [hover, setHover] = useState<Placed | null>(null);
   const [ledger, setLedger] = useState(false);
   const plotRef = useRef<SVGRectElement>(null);
@@ -85,7 +85,7 @@ export function OffchainNonPublished() {
 
   return (
     <figure
-      id="offchain-non-published"
+      id="offchain-assume-from-published"
       className="not-prose my-10 w-full border border-ink-700 p-5"
     >
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink-800 pb-2 font-mono text-[10px]">
