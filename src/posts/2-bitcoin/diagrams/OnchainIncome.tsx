@@ -23,7 +23,13 @@ import {
   formatMonth,
   type StackRow,
 } from "../lib/pool-stack";
-import { BarLabel, PoolColumn, PoolLegend, type Chart } from "./PoolStackChart";
+import {
+  BarLabel,
+  PoolColumn,
+  PoolLegend,
+  PoolsToggle,
+  type Chart,
+} from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
@@ -274,35 +280,14 @@ export function OnchainIncome({
         </div>
       </div>
 
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => {
+      <PoolsToggle
+        expanded={expanded}
+        onToggle={() => {
           setExpanded((open) => !open);
           setPool(null);
           setHovered(null);
         }}
-        aria-label={expanded ? "Show subsidy and fees" : "Split by pool"}
-        title={expanded ? "subsidy + fees" : "split by pool"}
-        className="-mb-4 mt-4 flex w-full cursor-pointer justify-center py-1 opacity-60 hover:opacity-100"
-      >
-        <svg
-          viewBox="0 0 28 14"
-          width="28"
-          height="14"
-          aria-hidden="true"
-          className="transition-transform"
-          style={{ transform: expanded ? "rotate(180deg)" : undefined }}
-        >
-          <polyline
-            points="1,1 14,13 27,1"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      </button>
+      />
     </figure>
   );
 }

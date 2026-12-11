@@ -1,22 +1,14 @@
-import { useMemo, useState } from "react";
-import { UnitToggle } from "./UnitToggle";
 import { formatHeight } from "../lib/bitcoin-timeline";
-import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
+import { sweepDelay } from "../lib/onchain-revenue";
 import {
   amountOf,
-  axisMaxOf,
-  axisTicks,
   formatMonth,
   formatShare,
   formatValue,
-  grandTotalOf,
   lifetimeShareOf,
   poolTotal,
   position,
   shareOfMonth,
-  stackOf,
-  toBtc,
-  totalOf,
   unitMark,
   type PoolSeries,
   type Segment,
@@ -24,20 +16,7 @@ import {
   type Unit,
 } from "../lib/pool-stack";
 
-const PLOT_HEIGHT = 240;
 const GAPLESS_ABOVE = 100;
-
-export interface PoolStackChartProps {
-  title: string;
-  rows: StackRow[];
-  pools: PoolSeries[];
-  years: { index: number; year: string }[];
-  describe: (unit: Unit) => string;
-  allLabel?: string;
-  rowNoun?: string;
-  idle?: "total" | "latest";
-  footnote?: string;
-}
 
 export interface Chart {
   rows: StackRow[];
@@ -46,143 +25,40 @@ export interface Chart {
   rowNoun: string;
 }
 
-export function PoolStackChart({
-  title,
-  rows,
-  pools,
-  years,
-  describe,
-  allLabel = "all months",
-  rowNoun = "month",
-  idle = "total",
-  footnote,
-}: PoolStackChartProps) {
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [cursor, setCursor] = useState<number | null>(null);
-  const [unit, setUnit] = useState<Unit>("btc");
-
-  const shown = cursor ?? (idle === "latest" ? rows.length - 1 : null);
-  const row = shown === null ? null : rows[shown];
-  const chart: Chart = { rows, pools, allLabel, rowNoun };
-  const stacks = useMemo(
-    () => rows.map((entry) => stackOf(entry, pools, unit)),
-    [rows, pools, unit],
-  );
-  const ceiling = useMemo(
-    () => axisMaxOf(rows, selected, unit),
-    [rows, selected, unit],
-  );
-  const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
-  const toggle = (id: string) =>
-    setSelected((current) => (current === id ? null : id));
-
+export function PoolsToggle({
+  expanded,
+  onToggle,
+}: {
+  expanded: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
-      <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-        <span className="text-signal-500">{title}</span>
-        <span className="whitespace-nowrap tabular-nums">
-          {formatMonth(rows[0].month)} —{" "}
-          {formatMonth(
-            rows[rows.length - 1].endMonth ?? rows[rows.length - 1].month,
-          )}
-        </span>
-      </div>
-
-      <Readout
-        chart={chart}
-        selected={selected}
-        row={row}
-        unit={unit}
-        onUnit={setUnit}
-      />
-
-      <div className="mt-5 flex gap-2">
-        <div
-          className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
-          style={{ height: PLOT_HEIGHT }}
-          aria-hidden="true"
-        >
-          {ticks.map((tick, slot) => (
-            <span
-              key={slot}
-              className="chart-move absolute right-0 translate-y-1/2 opacity-55"
-              style={{ bottom: `${position(tick, ceiling) * 100}%` }}
-            >
-              {formatAxis(unit === "btc" ? toBtc(tick) : tick, unit)}
-            </span>
-          ))}
-        </div>
-
-        <div
-          className="relative flex-1 touch-none select-none"
-          style={{ height: PLOT_HEIGHT }}
-          role="img"
-          aria-label={`${describe(unit)}${selected ? ` Showing ${selected} alone.` : ""}`}
-        >
-          {ticks.map((tick, slot) => (
-            <div
-              key={slot}
-              className="chart-move pointer-events-none absolute inset-x-0 h-px"
-              style={{
-                bottom: `${position(tick, ceiling) * 100}%`,
-                background: "currentColor",
-                opacity: tick === 0 ? 0.4 : 0.12,
-              }}
-              aria-hidden="true"
-            />
-          ))}
-
-          <div className="absolute inset-0 flex">
-            {rows.map((entry, index) => (
-              <PoolColumn
-                key={entry.key}
-                stack={stacks[index]}
-                count={rows.length}
-                ceiling={ceiling}
-                index={index}
-                cursor={shown}
-                selected={selected}
-                focus={selected ?? hovered}
-                unit={unit}
-                onCursor={setCursor}
-                onToggle={toggle}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-1.5 flex gap-2">
-        <div className="w-12 shrink-0" aria-hidden="true" />
-        <div className="relative h-3 flex-1 font-mono text-[9px] tabular-nums">
-          {years.map(({ index, year }) => (
-            <span
-              key={`${year}-${index}`}
-              className="absolute opacity-60"
-              style={{ left: `${(index / rows.length) * 100}%` }}
-            >
-              {year}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <PoolLegend
-        chart={chart}
-        selected={selected}
-        focus={selected ?? hovered}
-        row={row}
-        unit={unit}
-        onHover={setHovered}
-        onToggle={toggle}
-        onClear={() => setSelected(null)}
-      />
-
-      {footnote && (
-        <div className="mt-4 font-mono text-[9px] opacity-70">{footnote}</div>
-      )}
-    </figure>
+    <button
+      type="button"
+      aria-expanded={expanded}
+      onClick={onToggle}
+      className="-mb-4 mt-4 flex w-full cursor-pointer flex-col items-center gap-0.5 py-1 opacity-60 hover:opacity-100"
+    >
+      <span className="font-mono text-[9px]">
+        {expanded ? "hide pools" : "show pools"}
+      </span>
+      <svg
+        viewBox="0 0 28 14"
+        width="28"
+        height="14"
+        aria-hidden="true"
+        className="transition-transform"
+        style={{ transform: expanded ? "rotate(180deg)" : undefined }}
+      >
+        <polyline
+          points="1,1 14,13 27,1"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </button>
   );
 }
 
@@ -251,62 +127,6 @@ export function PoolColumn({
           />
         );
       })}
-    </div>
-  );
-}
-
-function Readout({
-  chart,
-  selected,
-  row,
-  unit,
-  onUnit,
-}: {
-  chart: Chart;
-  selected: string | null;
-  row: StackRow | null;
-  unit: Unit;
-  onUnit: (unit: Unit) => void;
-}) {
-  const pool = selected
-    ? chart.pools.find((entry) => entry.id === selected)
-    : undefined;
-  const value = row
-    ? selected
-      ? (amountOf(row, selected, unit) ?? 0)
-      : totalOf(row, unit)
-    : pool
-      ? poolTotal(pool, unit)
-      : grandTotalOf(chart.rows, unit);
-  const share = selected
-    ? row
-      ? shareOfMonth(row, selected, unit)
-      : pool
-        ? lifetimeShareOf(chart.rows, pool, unit)
-        : 0
-    : null;
-
-  return (
-    <div className="mt-4 flex items-end justify-between gap-4">
-      <div>
-        <div className="font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
-          <UnitToggle unit={unit} onChange={onUnit} />
-          <span className="ml-3">{formatValue(value, unit)}</span>
-        </div>
-        <div className="h-[1.2em] font-mono text-[9px] leading-[1.2em] whitespace-nowrap tabular-nums opacity-70">
-          {selected ?? "all pools"}
-          {share === null
-            ? ""
-            : `, ${formatShare(share)} of ${row ? `the ${chart.rowNoun}` : "the total"}`}
-        </div>
-      </div>
-      {row ? (
-        <BarLabel row={row} />
-      ) : (
-        <div className="text-right font-mono text-[10px] whitespace-nowrap text-ink-50 tabular-nums">
-          {chart.allLabel}
-        </div>
-      )}
     </div>
   );
 }
@@ -435,5 +255,3 @@ function LegendItem({
     </li>
   );
 }
-
-export default PoolStackChart;

@@ -4,6 +4,7 @@ import priceRaw from "../data/price.json";
 import { monthOf } from "./onchain-revenue";
 import {
   axisMaxOf,
+  axisTicks,
   grandTotalOf,
   lifetimeShareOf,
   rankPools,
@@ -12,6 +13,7 @@ import {
   type Segment,
   type StackRow,
   type Unit,
+  usdWorth,
 } from "./pool-stack";
 
 export {
@@ -44,6 +46,7 @@ interface Raw {
     last_time: number;
     pools: Record<string, number>;
     sum: number;
+    paid: number;
   }[];
 }
 
@@ -58,7 +61,12 @@ const raw = JSON.parse(
 
 export const BLOCKS_PER_BAR = raw.bar_blocks;
 
-export const BARS: StackRow[] = [...raw.bars]
+export interface AcceleratorRow extends StackRow {
+  endMonth: string;
+  paid: number;
+}
+
+export const BARS: AcceleratorRow[] = [...raw.bars]
   .sort((a, b) => a.first_block - b.first_block)
   .map((bar) => {
     const month = monthOf(bar.first_time);
@@ -69,6 +77,7 @@ export const BARS: StackRow[] = [...raw.bars]
       endMonth: monthOf(bar.last_time),
       pools: bar.pools,
       sum: bar.sum,
+      paid: bar.paid,
       btcUsd: PRICE[month] ?? 0,
     };
   });
@@ -92,6 +101,24 @@ export function segments(row: StackRow, unit: Unit = "btc"): Segment[] {
 
 export function axisMax(pool: string | null, unit: Unit = "btc"): number {
   return axisMaxOf(BARS, pool, unit);
+}
+
+export function inUnit(sats: number, row: StackRow, unit: Unit): number {
+  return unit === "btc" ? sats : usdWorth(sats, row);
+}
+
+export function brokerOf(row: AcceleratorRow, unit: Unit = "btc"): number {
+  return inUnit(row.paid - row.sum, row, unit);
+}
+
+export function paidOf(row: AcceleratorRow, unit: Unit = "btc"): number {
+  return inUnit(row.paid, row, unit);
+}
+
+export function paidAxisMax(unit: Unit = "btc"): number {
+  const top = Math.max(...BARS.map((row) => paidOf(row, unit)));
+  const step = axisTicks(top)[1] ?? top;
+  return Math.ceil(top / step) * step;
 }
 
 export function yearTicks(): { index: number; year: string }[] {
