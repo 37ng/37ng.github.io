@@ -11,7 +11,7 @@ stageTone: "dark"
 
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
-import { OffchainAssumed } from "./diagrams/OffchainAssumed";
+import { OffchainNonPublished } from "./diagrams/OffchainNonPublished";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 import RevenueScale from "./diagrams/RevenueScale.astro";
 
@@ -55,14 +55,14 @@ those non-relayable txs.
 
 We treat non-relayable txs as paid off band. A slice of the pre-Core 30 OP_RETURN txs may have reached miners through Libre Relay, a few dozen nodes that peer with each other preferentially, so not every one of them is a private deal.
 
-## offchain income, assumed
+## offchain income, non-published
 
 Evidently that's not all data. It would have business partnetship that might not published on api. Other pools might not publish data.(USDPool or something)
 
 so we try to find the pattern that could be offchain txs by observing mempool.space data.
 
 (read a month txs, blocks (read a few more in bq to get floor price),
-[chart of assumed income]
+[chart of non-published income]
 
 ## during cryptography crisis
 
@@ -76,7 +76,7 @@ difficulty 1 and txs fee(BTC-wise) is same as today.
 
 ##### draft
 
-<OffchainAssumed client:visible />
+<OffchainNonPublished client:visible />
 
 pseudo chart in the main stage
 
@@ -84,6 +84,6 @@ pseudo chart in the main stage
 
 pseudo data that works as summary
 
-<OffchainAssumed client:visible />
+<OffchainNonPublished client:visible />
 
 <RevenueScale />
