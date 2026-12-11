@@ -49,10 +49,6 @@ We use mempool.space open source data to calculate what would be the actual paym
 
 Observed all published data, `feeDelta` highest is 30000 sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
 
-## offchain income, observed
-
-those non-relayable txs.
-
 ## offchain income, assumed
 
 Evidently that's not all data. It would have business partnetship that might not published on api. Other pools might not publish data.(USDPool or something)
@@ -61,6 +57,15 @@ so we try to find the pattern that could be offchain txs by observing mempool.sp
 
 (read a month txs, blocks (read a few more in bq to get floor price),
 [chart of assumed income]
+
+
+## offchain income, observed
+
+Other than the data published by mempool.space, there are other easy-to-catch offchain activities: non-relayable txs.
+
+These are transactions that follow Bitcoin's consensus rules but ordinary nodes won't accept into their mempools or forward to other nodes, often because they don't meet relay policies such as the minimum fee rate. A miner can still include one if it receives it directly or through a private channel. Comparing transactions found in blocks with public mempool data may reveal such cases, although a transaction missing from one mempool feed isn't proof that it was non-relayable; it may simply have arrived late or been missed.
+
+
 
 ## during cryptography crisis
 
@@ -72,9 +77,7 @@ difficulty 1 and txs fee(BTC-wise) is same as today.
 
 ## Summary
 
-##### draft
-
-<OffchainIncome client:visible />
+{/* ##### draft */}
 
 pseudo chart in the main stage
 
