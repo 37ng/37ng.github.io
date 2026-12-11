@@ -102,7 +102,7 @@ export function AcceleratorPools({
         <span className="text-signal-500">
           {expanded
             ? "BTC offchain miner income through mempool.space"
-            : "BTC offchain paid to mempool.space"}
+            : "BTC offchain fee, published by mempool.space"}
         </span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(rows[0].month)} —{" "}

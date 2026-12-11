@@ -59,6 +59,12 @@ const raw = JSON.parse(
   readFileSync(resolve(process.cwd(), ACCELERATOR_POOLS_PATH), "utf8"),
 ) as Raw;
 
+if (raw.bars.some((bar) => typeof bar.paid !== "number")) {
+  throw new Error(
+    `${ACCELERATOR_POOLS_PATH} has bars without "paid"; pull bitcoin-private-blockspace main`,
+  );
+}
+
 export const BLOCKS_PER_BAR = raw.bar_blocks;
 
 export interface AcceleratorRow extends StackRow {
