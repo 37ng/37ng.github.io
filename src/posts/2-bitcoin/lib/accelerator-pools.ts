@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import priceRaw from "../data/price.json";
+import { fetchBlockspace } from "./blockspace-data";
 import { monthOf } from "./onchain-revenue";
 import {
   axisMaxOf,
@@ -52,17 +51,12 @@ interface Raw {
 
 const PRICE = priceRaw as Record<string, number>;
 
-export const ACCELERATOR_POOLS_PATH =
-  "../bitcoin-private-blockspace/data/mempool_space_by_height.json";
+export const ACCELERATOR_POOLS_PATH = "data/mempool_space_by_height.json";
 
-const raw = JSON.parse(
-  readFileSync(resolve(process.cwd(), ACCELERATOR_POOLS_PATH), "utf8"),
-) as Raw;
+const raw = await fetchBlockspace<Raw>(ACCELERATOR_POOLS_PATH);
 
 if (raw.bars.some((bar) => typeof bar.paid !== "number")) {
-  throw new Error(
-    `${ACCELERATOR_POOLS_PATH} has bars without "paid"; pull bitcoin-private-blockspace main`,
-  );
+  throw new Error(`${ACCELERATOR_POOLS_PATH} has bars without "paid"`);
 }
 
 export const BLOCKS_PER_BAR = raw.bar_blocks;
