@@ -1,0 +1,49 @@
+---
+import type { Stage } from "./catalog";
+import { SAVED_STAGE } from "./stageStore";
+interface Props {
+  stages: Stage[];
+  landing: string;
+}
+const { stages, landing } = Astro.props;
+const cssSafe = (value: string) =>
+  value.replace(/[^\p{L}\p{N}\s#(),.%_-]/gu, "");
+const jsLiteral = (value: unknown) =>
+  JSON.stringify(value).replace(/</g, "\\u003c");
+const stageRules = stages
+  .map((stage) => {
+    const id = cssSafe(stage.id);
+    const accent = cssSafe(stage.color ?? "var(--color-signal-500)");
+    const light = stage.stageTone === "light";
+    const title = light ? "var(--stage-title-light)" : "var(--color-ink-50)";
+    const body = light ? "var(--stage-body-light)" : "var(--color-ink-300)";
+    return [
+      `html[data-stage="${id}"]{--hero-accent:${accent};--stage-title:${title};--stage-body:${body}}`,
+      `html[data-stage="${id}"] [data-stage-id="${id}"]{opacity:1;visibility:visible;transition-delay:0s}`,
+      `html[data-stage="${id}"] a[data-stage-id="${id}"]{pointer-events:auto}`,
+      light
+        ? `html[data-posts-open="true"][data-stage="${id}"] .stage-layer{filter:saturate(0.7) contrast(0.82)}`
+        : "",
+    ].join("");
+  })
+  .join("");
+
+const stageBootstrap = `(function () {
+  var known = ${jsLiteral(stages.map((s) => s.id))};
+  var landing = ${jsLiteral(landing)};
+  function apply() {
+    var id = null;
+    try { id = sessionStorage.getItem(${jsLiteral(SAVED_STAGE)}); } catch (e) {}
+    if (!id || known.indexOf(id) === -1) id = landing;
+    document.documentElement.dataset.stage = id;
+  }
+  apply();
+  if (!window.__stageBootstrap) {
+    window.__stageBootstrap = 1;
+    document.addEventListener("astro:after-swap", apply);
+  }
+})();`;
+---
+
+<style is:inline set:html={stageRules}></style>
+<script is:inline set:html={stageBootstrap} />
