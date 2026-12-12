@@ -1,0 +1,34 @@
+---
+import { BitcoinCoin3D } from "./diagrams/BitcoinCoin3D";
+import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div
+  data-stage-id={id}
+  class="stage-layer pointer-events-none fixed inset-0 z-20 flex items-center"
+>
+  <div class="mx-auto w-full max-w-3xl px-6">
+    <div
+      class="stage-grab w-[260px] translate-x-[calc(12.5vw-2rem)] -translate-y-6 sm:w-[320px] sm:translate-x-[calc(12.5vw-4rem)] sm:-translate-y-8"
+    >
+      <BitcoinCoin3D client:idle frame={false} />
+    </div>
+  </div>
+</div>
+
+<div
+  data-stage-id={id}
+  class="stage-layer pointer-events-none fixed inset-0 z-20 flex items-center"
+>
+  <div class="mx-auto w-full max-w-3xl px-6">
+    <div
+      class="w-[430px] -translate-x-[calc(12.5vw+1rem)] -translate-y-20 sm:w-[490px] sm:-translate-x-[calc(12.5vw+7rem)] sm:-translate-y-24"
+    >
+      <BitcoinTimeline variant="stage" />
+    </div>
+  </div>
+</div>

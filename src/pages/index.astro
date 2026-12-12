@@ -1,87 +1,18 @@
 ---
-import { getImage } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import HeroStage from "../components/HeroStage.astro";
-import { PostsFan, sortCurated } from "../components/PostsFan";
 import { Clock } from "../components/Clock";
-import { getSortedPosts } from "../lib/posts";
-import { backdropFor } from "../lib/stage";
+import HeroStage from "../home/HeroStage.astro";
+import StageHead from "../home/StageHead.astro";
+import { PostsFan } from "../home/PostsFan";
+import { loadStages } from "../home/loadStages";
+import { landingStage } from "../home/catalog";
 
-const CARD_WIDTH = 480;
-
-async function cardSrc(image: ImageMetadata | undefined) {
-  if (!image) return undefined;
-  const thumbnail = await getImage({
-    src: image,
-    format: "webp",
-    width: Math.min(CARD_WIDTH, image.width),
-  });
-  return thumbnail.src;
-}
-
-const posts = await getSortedPosts();
-const featured = posts.filter((post) => post.data.feat);
-const unordered = await Promise.all(
-  featured.map(async (post) => ({
-    id: post.id,
-    title: post.data.title,
-    description: post.data.description,
-    date: post.data.date,
-    color: post.data.color,
-    stageTone: post.data.stageTone,
-    heroImage: await cardSrc(post.data.stageImage),
-    stageImage: post.data.stageImage?.src,
-  })),
-);
-const summaries = sortCurated(unordered);
-
-const LANDING_STAGE = "bitcoin";
-
-const cssSafe = (value: string) =>
-  value.replace(/[^\p{L}\p{N}\s#(),.%_-]/gu, "");
-const jsLiteral = (value: unknown) =>
-  JSON.stringify(value).replace(/</g, "\\u003c");
-const stageRules = summaries
-  .map((stage) => {
-    const id = cssSafe(stage.id);
-    const accent = cssSafe(stage.color ?? "var(--color-signal-500)");
-    const light = backdropFor(stage).tone === "light";
-    const title = light ? "var(--stage-title-light)" : "var(--color-ink-50)";
-    const body = light ? "var(--stage-body-light)" : "var(--color-ink-300)";
-    return [
-      `html[data-stage="${id}"]{--hero-accent:${accent};--stage-title:${title};--stage-body:${body}}`,
-      `html[data-stage="${id}"] [data-stage-id="${id}"]{opacity:1;visibility:visible;transition-delay:0s}`,
-      `html[data-stage="${id}"] a[data-stage-id="${id}"]{pointer-events:auto}`,
-      light
-        ? `html[data-posts-open="true"][data-stage="${id}"] .stage-layer{filter:saturate(0.7) contrast(0.82)}`
-        : "",
-    ].join("");
-  })
-  .join("");
-
-const stageBootstrap = `(function () {
-  var known = ${jsLiteral(summaries.map((s) => s.id))};
-  var landing = ${jsLiteral(LANDING_STAGE)};
-  function apply() {
-    var id = null;
-    try { id = sessionStorage.getItem("stage"); } catch (e) {}
-    if (!id || known.indexOf(id) === -1) id = landing;
-    document.documentElement.dataset.stage = id;
-  }
-  apply();
-  if (!window.__stageBootstrap) {
-    window.__stageBootstrap = 1;
-    document.addEventListener("astro:after-swap", apply);
-  }
-})();`;
+const stages = await loadStages();
+const landing = landingStage(stages);
 ---
 
 <BaseLayout title="Home">
-  <Fragment slot="head">
-    <style is:inline set:html={stageRules}></style>
-    <script is:inline set:html={stageBootstrap} />
-  </Fragment>
-
+  <StageHead slot="head" stages={stages} landing={landing} />
   <header
     class="fixed inset-x-0 top-0 z-40 mx-auto flex w-full max-w-3xl items-center justify-between px-6 pt-8"
   >
@@ -89,6 +20,6 @@ const stageBootstrap = `(function () {
     <Clock client:load />
   </header>
 
-  <HeroStage stages={summaries} landing={LANDING_STAGE} />
-  <PostsFan client:load posts={summaries} />
+  <HeroStage stages={stages} landing={landing} />
+  <PostsFan client:load posts={stages} />
 </BaseLayout>
