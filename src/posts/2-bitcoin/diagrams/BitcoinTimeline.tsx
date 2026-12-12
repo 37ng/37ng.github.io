@@ -76,7 +76,7 @@ export function BitcoinTimeline({ variant = "post" }: BitcoinTimelineProps) {
       style={{ color: title }}
     >
       <div className="flex items-baseline justify-between font-mono text-[10px]">
-        <span style={{ color: accent }}>bitcoin tx fees</span>
+        <span style={{ color: accent }}>bitcoin transaction fee</span>
         <span className="tabular-nums">
           {bar.month}{" "}
           <span className="inline-block w-[9ch] text-left">

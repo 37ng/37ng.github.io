@@ -44,9 +44,15 @@ const SERIES = {
   fee: {
     color: "var(--color-signal-500)",
     tone: 1,
+    activeTone: 1,
     text: "var(--color-signal-500)",
   },
 };
+const PARTS = [
+  { id: "subsidy", label: "block subsidy", series: SERIES.subsidy },
+  { id: "fee", label: "transaction fee", series: SERIES.fee },
+] as const;
+type Part = (typeof PARTS)[number]["id"];
 
 interface OnchainIncomeProps {
   bars: RevenueBar[];
@@ -66,6 +72,8 @@ export function OnchainIncome({
   const [expanded, setExpanded] = useState(false);
   const [pool, setPool] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [part, setPart] = useState<Part | null>(null);
+  const [partHovered, setPartHovered] = useState<Part | null>(null);
 
   const selected = cursor ?? bars.length - 1;
   const row = bars[selected];
@@ -79,7 +87,10 @@ export function OnchainIncome({
     () => poolRows.map((entry) => stackOf(entry, pools, unit)),
     [poolRows, pools, unit],
   );
-  const barCeiling = useMemo(() => axisMax(bars, "total", unit), [bars, unit]);
+  const barCeiling = useMemo(
+    () => axisMax(bars, part ?? "total", unit),
+    [bars, part, unit],
+  );
   const poolCeiling = useMemo(
     () => axisMaxOf(poolRows, pool, unit),
     [poolRows, pool, unit],
@@ -93,6 +104,8 @@ export function OnchainIncome({
     formatAxis(expanded && unit === "btc" ? toBtc(tick) : tick, unit);
   const togglePool = (id: string) =>
     setPool((current) => (current === id ? null : id));
+  const togglePart = (id: Part) =>
+    setPart((current) => (current === id ? null : id));
   const legendRef = useRef<HTMLDivElement>(null);
   const [legendHeight, setLegendHeight] = useState<number | undefined>();
   useLayoutEffect(() => {
@@ -107,10 +120,13 @@ export function OnchainIncome({
   const years = useMemo(() => yearTicks(bars), [bars]);
   const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
-  const parts = [
-    { label: "subsidy", btc: row.subsidyBtc, series: SERIES.subsidy },
-    { label: "fees", btc: row.feeBtc, series: SERIES.fee },
-  ];
+  const amounts: Record<Part, number> = {
+    subsidy: row.subsidyBtc,
+    fee: row.feeBtc,
+  };
+  const parts = PARTS.filter((entry) => !part || entry.id === part).map(
+    (entry) => ({ ...entry, btc: amounts[entry.id] }),
+  );
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
@@ -142,8 +158,13 @@ export function OnchainIncome({
             ))}
           </div>
           <div className="font-mono text-[9px] tabular-nums opacity-70">
-            {formatShare(annualizedShare(row.subsidyBtc + row.feeBtc, row))} of
-            btc in circulation, annualized
+            {formatShare(
+              annualizedShare(
+                parts.reduce((sum, entry) => sum + entry.btc, 0),
+                row,
+              ),
+            )}{" "}
+            of btc in circulation, annualized
           </div>
           <div className="font-mono text-[9px] opacity-70">{footnote}</div>
         </div>
@@ -171,7 +192,7 @@ export function OnchainIncome({
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Onchain miner income per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `stacked by the pool that mined it${pool ? `, showing ${pool} alone` : ""}` : "block subsidy with transaction fees stacked on top"}.`}
+          aria-label={`Onchain miner income per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `stacked by the pool that mined it${pool ? `, showing ${pool} alone` : ""}` : part ? `${PARTS.find((entry) => entry.id === part)?.label} alone` : "block subsidy with transaction fee stacked on top"}.`}
         >
           {ticks.map((tick) => (
             <div
@@ -204,7 +225,10 @@ export function OnchainIncome({
                 unit={unit}
                 ceiling={barCeiling}
                 active={!expanded && selected === index}
+                selected={part}
+                focus={part ?? partHovered}
                 onCursor={setCursor}
+                onToggle={togglePart}
               />
             ))}
           </div>
@@ -275,7 +299,13 @@ export function OnchainIncome({
               onClear={() => setPool(null)}
             />
           ) : (
-            <Legend />
+            <Legend
+              selected={part}
+              focus={part ?? partHovered}
+              onHover={setPartHovered}
+              onToggle={togglePart}
+              onClear={() => setPart(null)}
+            />
           )}
         </div>
       </div>
@@ -286,6 +316,8 @@ export function OnchainIncome({
           setExpanded((open) => !open);
           setPool(null);
           setHovered(null);
+          setPart(null);
+          setPartHovered(null);
         }}
       />
     </figure>
@@ -299,7 +331,10 @@ function Column({
   unit,
   ceiling,
   active,
+  selected,
+  focus,
   onCursor,
+  onToggle,
 }: {
   row: RevenueBar;
   index: number;
@@ -307,17 +342,28 @@ function Column({
   unit: Unit;
   ceiling: number;
   active: boolean;
+  selected: Part | null;
+  focus: Part | null;
   onCursor: (index: number) => void;
+  onToggle: (id: Part) => void;
 }) {
   const fee = inUnit(row.feeBtc, row, unit) ?? 0;
   const subsidy = inUnit(row.subsidyBtc, row, unit) ?? 0;
-  const feeHeight = ceiling === 0 ? 0 : fee / ceiling;
-  const subsidyHeight = ceiling === 0 ? 0 : subsidy / ceiling;
+  const feeGone = selected === "subsidy";
+  const subsidyGone = selected === "fee";
+  const feeHeight = ceiling === 0 || feeGone ? 0 : fee / ceiling;
+  const subsidyHeight = ceiling === 0 || subsidyGone ? 0 : subsidy / ceiling;
   const sweep = `${sweepDelay(index, count)}ms`;
+  const opacityOf = (id: Part, gone: boolean) => {
+    const series = SERIES[id];
+    if (gone) return 0;
+    const tone = active ? series.activeTone : series.tone;
+    return focus && focus !== id ? tone * 0.2 : tone;
+  };
 
   return (
     <div
-      className="relative h-full flex-1"
+      className="relative h-full flex-1 cursor-pointer"
       onPointerEnter={() => onCursor(index)}
     >
       {active && (
@@ -331,19 +377,24 @@ function Column({
       )}
       <div
         className="chart-move absolute inset-x-0 bottom-0"
+        onClick={() => onToggle("subsidy")}
         style={{
           height: `${subsidyHeight * 100}%`,
           background: SERIES.subsidy.color,
-          opacity: active ? SERIES.subsidy.activeTone : SERIES.subsidy.tone,
+          opacity: opacityOf("subsidy", subsidyGone),
+          pointerEvents: subsidyGone ? "none" : undefined,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
       <div
         className="chart-move absolute inset-x-0"
+        onClick={() => onToggle("fee")}
         style={{
           bottom: `${subsidyHeight * 100}%`,
           height: `${feeHeight * 100}%`,
           background: active ? "var(--color-signal-600)" : SERIES.fee.color,
+          opacity: opacityOf("fee", feeGone),
+          pointerEvents: feeGone ? "none" : undefined,
           transitionDelay: `${sweep}, ${sweep}, 0ms`,
         }}
       />
@@ -351,26 +402,60 @@ function Column({
   );
 }
 
-function Legend() {
-  const items = [
-    { label: "block subsidy", series: SERIES.subsidy },
-    { label: "tx fees", series: SERIES.fee },
-  ];
+function Legend({
+  selected,
+  focus,
+  onHover,
+  onToggle,
+  onClear,
+}: {
+  selected: Part | null;
+  focus: Part | null;
+  onHover: (id: Part | null) => void;
+  onToggle: (id: Part) => void;
+  onClear: () => void;
+}) {
   return (
-    <div className="mt-5 flex gap-4 font-mono text-[10px]">
-      {items.map((item) => (
-        <span key={item.label} className="flex items-baseline gap-1.5">
-          <span
-            className="h-2 w-2 shrink-0 translate-y-[-1px]"
+    <div className="mt-5" onPointerLeave={() => onHover(null)}>
+      <div className="flex h-[1.2em] items-baseline justify-end font-mono text-[9px] leading-[1.2em]">
+        {selected && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="cursor-pointer text-signal-500 uppercase"
+          >
+            show all
+          </button>
+        )}
+      </div>
+      <div className="mt-2 flex gap-4 font-mono text-[10px]">
+        {PARTS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={selected === item.id}
+            onPointerEnter={() => onHover(item.id)}
+            onFocus={() => onHover(item.id)}
+            onBlur={() => onHover(null)}
+            onClick={() => onToggle(item.id)}
+            className="flex cursor-pointer items-baseline gap-1.5 py-0.5 text-ink-200"
             style={{
-              background: item.series.color,
-              opacity: item.series.tone,
+              opacity: focus && focus !== item.id ? 0.35 : 1,
+              transition: "opacity 140ms linear",
             }}
-            aria-hidden="true"
-          />
-          {item.label}
-        </span>
-      ))}
+          >
+            <span
+              className="h-2 w-2 shrink-0 translate-y-[-1px]"
+              style={{
+                background: item.series.color,
+                opacity: item.series.tone,
+              }}
+              aria-hidden="true"
+            />
+            {item.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

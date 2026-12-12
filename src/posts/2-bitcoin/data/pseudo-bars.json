@@ -1,5 +1,5 @@
 {
-  "note": "PSEUDO DATA \u2014 a deterministic stand-in, not a measurement. One row per 4,375 blocks (210,000 / 48, so every halving lands on a bar edge) \u2014 a nominal month. The heights are exact and the month label is the date the chain reached that height; the fees and the price are invented. `feeBtc` is the total tx fees paid over the whole bar, not an average per block. Replace this file with real per-bar measurements.",
+  "note": "PSEUDO DATA \u2014 a deterministic stand-in, not a measurement. One row per 4,375 blocks (210,000 / 48, so every halving lands on a bar edge) \u2014 a nominal month. The heights are exact and the month label is the date the chain reached that height; the fees and the price are invented. `feeBtc` is the total transaction fee paid over the whole bar, not an average per block. Replace this file with real per-bar measurements.",
   "blocksPerBar": 4375,
   "bars": [
     {
