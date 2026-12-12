@@ -1,16 +1,22 @@
 Instructions for AI agents, curated by humans.
 
+# agent rules
+
+- Don't write to this AGENTS.md file, in any cases.
+- when working on a new task, always create new git worktree and work there, and create github PR. merge with squash commit.
+- only comment when absolutely necessary, must be less than 30 words
+
 # architecture 
 
-## main stage
+## UI structure
 
-the "hero page" but the setting can be switched when user hover over post cards.
+### Stage
 
-# rules
+The primary display that uses full screen space.
 
-- never comments on code, comments are only edited by human.
+The post will be previewed here, key info
 
-- use squash-commit when merging PRs.
+The features posts will be at the bottom as post cards with thumbnails.
 
 # commands
 
