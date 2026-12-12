@@ -5,8 +5,8 @@ import {
   loadOnchainRevenue,
 } from "../lib/onchain-revenue-source";
 
-const { bars, blocksPerBar } = loadOnchainRevenue();
-const { rows, pools } = loadOnchainPools();
+const { bars, blocksPerBar } = await loadOnchainRevenue();
+const { rows, pools } = await loadOnchainPools();
 ---
 
 <OnchainIncome
