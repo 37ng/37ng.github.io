@@ -6,7 +6,7 @@
 
 ## onchain
 
-Block subsidy + transaction fees, every bar is 4375 blocks and divided by pools.
+Block subsidy + transaction fee, every bar is 4375 blocks and divided by pools.
 
 ## offchain, published
 

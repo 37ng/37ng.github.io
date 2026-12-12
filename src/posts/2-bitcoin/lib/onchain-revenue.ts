@@ -9,7 +9,7 @@ import {
 
 export const SATS_PER_BTC = 100_000_000;
 
-export type Mode = "fee" | "total";
+export type Mode = "fee" | "subsidy" | "total";
 export type Unit = "btc" | "usd";
 
 export interface SourceShare {
@@ -74,7 +74,9 @@ export function monthOf(unixSeconds: number): string {
 }
 
 export function revenueBtc(row: RevenueBar, mode: Mode): number {
-  return mode === "fee" ? row.feeBtc : row.feeBtc + row.subsidyBtc;
+  if (mode === "fee") return row.feeBtc;
+  if (mode === "subsidy") return row.subsidyBtc;
+  return row.feeBtc + row.subsidyBtc;
 }
 
 export function inUnit(

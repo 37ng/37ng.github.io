@@ -59,9 +59,10 @@ test("bars come out sorted by height, in BTC, with their month's price or null",
   assert.equal(bars[1].btcUsd, null);
 });
 
-test("fee mode leaves the subsidy out, total mode adds it", () => {
+test("fee and subsidy modes keep one part, total mode adds both", () => {
   const [row] = toBars(PAYLOAD, PRICE);
   assert.equal(revenueBtc(row, "fee"), row.feeBtc);
+  assert.equal(revenueBtc(row, "subsidy"), row.subsidyBtc);
   assert.equal(revenueBtc(row, "total"), row.feeBtc + row.subsidyBtc);
 });
 
