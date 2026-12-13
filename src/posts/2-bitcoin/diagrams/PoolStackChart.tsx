@@ -154,7 +154,6 @@ export function PoolLegend({
   unit,
   onHover,
   onToggle,
-  onClear,
 }: {
   chart: Chart;
   selected: string | null;
@@ -163,23 +162,9 @@ export function PoolLegend({
   unit: Unit;
   onHover: (id: string | null) => void;
   onToggle: (id: string) => void;
-  onClear?: () => void;
 }) {
   return (
     <div className="mt-5" onPointerLeave={() => onHover(null)}>
-      {onClear && (
-        <div className="flex h-[1.2em] items-baseline justify-end font-mono text-[9px] leading-[1.2em]">
-          {selected && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="cursor-pointer text-signal-500 uppercase"
-            >
-              show all
-            </button>
-          )}
-        </div>
-      )}
       <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[10px] tabular-nums">
         {chart.pools.map((pool) => (
           <LegendItem
