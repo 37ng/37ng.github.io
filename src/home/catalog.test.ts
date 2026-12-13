@@ -9,17 +9,17 @@ function stage(id: string, date = "2026-01-01"): Stage {
   return { id, title: id, date, stageTone: "dark" };
 }
 
-test("curated stages lead, then newest first, without changing the input", () => {
+test("manual order comes first and unlisted stages retain collection order", () => {
   const posts = [
     stage("old"),
     stage("bitcoin"),
     stage("new", "2026-12-01"),
     stage("prologue"),
   ];
-  const ordered = sortCurated(posts);
+  const ordered = sortCurated(posts, ["prologue", "bitcoin"]);
   assert.deepEqual(
     ordered.map((p) => p.id),
-    ["prologue", "bitcoin", "new", "old"],
+    ["prologue", "bitcoin", "old", "new"],
   );
   assert.equal(posts[0].id, "old");
   assert.equal(landingStage(ordered), "bitcoin");

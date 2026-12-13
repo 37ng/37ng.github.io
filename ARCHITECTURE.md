@@ -18,7 +18,7 @@ feat: true
 ## Change a stage
 
 - A featured post gets a plain stage and a description card automatically. Set `stageImage: "./assets/bg.webp"` for full art and a generated thumbnail, `stageTone: "light"` for dark lettering on light art, and `color` for the accent.
-- `src/pages/index.astro` passes one ordered list from `src/home/loadStages.ts` to the head, hero and fan. Change curated order or the default landing stage in `src/home/catalog.ts`. Other posts follow newest first. Card numbers and keyboard shortcuts start at zero.
+- `src/pages/index.astro` passes one ordered list from `src/home/loadStages.ts` to the head, hero and fan. List featured slugs in `POST_ORDER` in `src/home/catalog.ts` to set card order. Unlisted featured posts follow in collection order. The default landing stage is set separately in `landingStage`. Card numbers and keyboard shortcuts start at zero.
 - For custom React artwork, register the component in `src/home/StageArt.tsx` for both grid sizes. Images take precedence. For interactive overlays, follow `src/posts/2-bitcoin/StageOverlay.astro` and register the slug in the overlays map in `src/home/HeroStage.astro`. Keep island hydration directives in the post overlay.
 - `src/home/StageHead.astro` restores a known session stage before paint and after Astro swaps. `src/home/PostsFan.tsx` selects stages on hover and focus. `src/home/usePostsFan.ts` manages the dock and keyboard. `src/home/stageStore.ts` updates the root data-stage attribute, saves it and notifies React. Stage rules and `src/styles/global.css` control layer visibility and fan transitions.
 

@@ -9,21 +9,17 @@ export type Stage = Pick<
   heroImage?: string;
 };
 
-const CURATED_ORDER: string[] = ["prologue", "bitcoin", "rust-vecdb"];
+const POST_ORDER = ["prologue", "bitcoin"];
 
-const rankOf = (id: string) => {
-  const rank = CURATED_ORDER.indexOf(id);
-  return rank === -1 ? CURATED_ORDER.length : rank;
-};
-
-export function sortCurated<T extends { id: string; date: string }>(
+export function sortCurated<T extends { id: string }>(
   posts: T[],
+  order: readonly string[] = POST_ORDER,
 ): T[] {
-  return [...posts].sort(
-    (a, b) =>
-      rankOf(a.id) - rankOf(b.id) ||
-      new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
+  const rank = (id: string) => {
+    const index = order.indexOf(id);
+    return index < 0 ? order.length : index;
+  };
+  return posts.toSorted((a, b) => rank(a.id) - rank(b.id));
 }
 
 export const cardNo = (i: number) => String(i).padStart(3, "0");
