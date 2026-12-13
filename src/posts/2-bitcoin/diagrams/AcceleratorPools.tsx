@@ -238,7 +238,6 @@ export function AcceleratorPools({
               unit={unit}
               onHover={setHovered}
               onToggle={togglePool}
-              onClear={() => setPool(null)}
             />
           ) : null}
         </div>

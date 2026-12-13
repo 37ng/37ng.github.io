@@ -296,7 +296,6 @@ export function OnchainIncome({
               unit={unit}
               onHover={setHovered}
               onToggle={togglePool}
-              onClear={() => setPool(null)}
             />
           ) : (
             <Legend
@@ -304,7 +303,6 @@ export function OnchainIncome({
               focus={part ?? partHovered}
               onHover={setPartHovered}
               onToggle={togglePart}
-              onClear={() => setPart(null)}
             />
           )}
         </div>
@@ -407,27 +405,14 @@ function Legend({
   focus,
   onHover,
   onToggle,
-  onClear,
 }: {
   selected: Part | null;
   focus: Part | null;
   onHover: (id: Part | null) => void;
   onToggle: (id: Part) => void;
-  onClear: () => void;
 }) {
   return (
     <div className="mt-5" onPointerLeave={() => onHover(null)}>
-      <div className="flex h-[1.2em] items-baseline justify-end font-mono text-[9px] leading-[1.2em]">
-        {selected && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="cursor-pointer text-signal-500 uppercase"
-          >
-            show all
-          </button>
-        )}
-      </div>
       <div className="mt-2 flex gap-4 font-mono text-[10px]">
         {PARTS.map((item) => (
           <button
