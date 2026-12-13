@@ -73,6 +73,7 @@ const headingClass =
 </BaseLayout>
 
 <script>
+  import { SAVED_STAGE } from "../home/stageStore";
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
     document.querySelector<HTMLAnchorElement>("[data-back-home]")?.click();
@@ -81,9 +82,9 @@ const headingClass =
   function primeStage() {
     let id;
     try {
-      if (sessionStorage.getItem("stage")) return;
+      if (sessionStorage.getItem(SAVED_STAGE)) return;
       id = document.getElementById("post")?.dataset.postId;
-      if (id) sessionStorage.setItem("stage", id);
+      if (id) sessionStorage.setItem(SAVED_STAGE, id);
     } catch {}
   }
   primeStage();

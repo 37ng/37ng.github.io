@@ -1,41 +1,39 @@
 ---
-import { BitcoinCoin3D } from "@/posts/2-bitcoin/diagrams/BitcoinCoin3D";
-import BitcoinTimeline from "@/posts/2-bitcoin/diagrams/BitcoinTimeline.astro";
-import { PrologueSheet } from "@/posts/1-prologue/PrologueSheet";
-import { backdropFor, type StageSummary } from "@/lib/stage";
-import { cardNo } from "@/components/PostsFan";
+import BitcoinOverlay from "@/posts/2-bitcoin/StageOverlay.astro";
+import { cardNo, type Stage } from "./catalog";
+import { artFor } from "./StageArt";
 
+const overlays = new Map([["bitcoin", BitcoinOverlay]]);
 interface Props {
-  stages: StageSummary[];
+  stages: Stage[];
   landing: string;
 }
 
 const { stages, landing } = Astro.props;
-const hasBitcoin = stages.some((stage) => stage.id === "bitcoin");
 ---
 
 <div class="h-screen">
   <div class="pointer-events-none fixed inset-0 z-10">
     {
       stages.map((stage) => {
-        const backdrop = backdropFor(stage);
+        const Art = artFor(stage.id);
         return (
           <div data-stage-id={stage.id} class="stage-layer absolute inset-0">
-            {backdrop.kind === "art" ? (
+            {stage.stageImage ? (
               <img
-                src={backdrop.src}
+                src={stage.stageImage}
                 alt=""
                 loading={stage.id === landing ? "eager" : "lazy"}
                 decoding="async"
                 class="absolute inset-0 h-full w-full object-cover"
               />
-            ) : backdrop.kind === "paper" ? (
-              <PrologueSheet filterId="paper-pencil" />
+            ) : Art ? (
+              <Art grid="stage" />
             ) : (
               <div
                 class:list={[
                   "absolute inset-0",
-                  backdrop.tone === "light" ? "bg-paper-200" : "bg-ink-950",
+                  stage.stageTone === "light" ? "bg-paper-200" : "bg-ink-950",
                 ]}
               />
             )}
@@ -46,35 +44,11 @@ const hasBitcoin = stages.some((stage) => stage.id === "bitcoin");
   </div>
 
   {
-    hasBitcoin && (
-      <div
-        data-stage-id="bitcoin"
-        class="stage-layer pointer-events-none fixed inset-0 z-20 flex items-center"
-      >
-        <div class="mx-auto w-full max-w-3xl px-6">
-          <div class="stage-grab w-[260px] translate-x-[calc(12.5vw-2rem)] -translate-y-6 sm:w-[320px] sm:translate-x-[calc(12.5vw-4rem)] sm:-translate-y-8">
-            <BitcoinCoin3D client:idle frame={false} />
-          </div>
-        </div>
-      </div>
-    )
+    stages.map((stage) => {
+      const Overlay = overlays.get(stage.id);
+      return Overlay && <Overlay id={stage.id} />;
+    })
   }
-
-  {
-    hasBitcoin && (
-      <div
-        data-stage-id="bitcoin"
-        class="stage-layer pointer-events-none fixed inset-0 z-20 flex items-center"
-      >
-        <div class="mx-auto w-full max-w-3xl px-6">
-          <div class="w-[430px] -translate-x-[calc(12.5vw+1rem)] -translate-y-20 sm:w-[490px] sm:-translate-x-[calc(12.5vw+7rem)] sm:-translate-y-24">
-            <BitcoinTimeline variant="stage" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   <div class="pointer-events-none fixed inset-0 z-20">
     {
       stages.map((stage, i) => (
