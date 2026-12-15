@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { visiblePosts } from "../visiblePosts";
 import { getImage } from "astro:assets";
 import { sortCurated, type Stage } from "./catalog";
 
@@ -15,7 +15,7 @@ async function cardSrc(image: ImageMetadata | undefined) {
 }
 
 export async function loadStages(): Promise<Stage[]> {
-  const featured = await getCollection("posts", (post) => post.data.feat);
+  const featured = (await visiblePosts()).filter((post) => post.data.feat);
   const unordered = await Promise.all(
     featured.map(async (post) => ({
       id: post.id,

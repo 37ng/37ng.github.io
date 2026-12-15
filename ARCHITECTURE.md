@@ -15,6 +15,8 @@ feat: true
 
 `src/content.config.ts` strips the numeric prefix and trailing index. Use a unique, single-segment slug. `src/pages/[slug].astro` renders every post through `src/layouts/PostLayout.astro` at its slug (here `/example`). Omit `feat` for a route without a homepage card. Keep assets, diagrams, data and tests under the post directory. Check its local AGENTS.md first.
 
+Set `draft: true` to preview a post with `npm run dev`. Production builds omit its route and homepage card. The source is still tracked in Git.
+
 ## Change a stage
 
 - A featured post gets a plain stage and a description card automatically. Set `stageImage: "./assets/bg.webp"` for full art and a generated thumbnail, `stageTone: "light"` for dark lettering on light art, and `color` for the accent.
