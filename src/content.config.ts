@@ -18,6 +18,7 @@ const posts = defineCollection({
       description: z.string().optional(),
       date: z.string(),
       updated: z.string().optional(),
+      draft: z.boolean().default(false),
       feat: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
       stageImage: image().optional(),
