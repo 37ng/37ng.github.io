@@ -15,41 +15,63 @@ import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainAssumeFromPublished } from "./diagrams/OffchainAssumeFromPublished";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 
-I came across [mempool.space](https://mempool.space). It's a bitcoin block explorer that provides service to accelerate transactions. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
+I came across [mempool.space](https://mempool.space) the other day. It's a bitcoin block explorer that provides service to accelerate transactions offchain. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
 
-So there exists an offchain market, which is intriguing! So I took some time to look at where and how much this market is.
+This offchain market is intriguing, so I took a closer look.
 
 ## onchain
 
-Before that, I'm taking a look at onchain data status quo:
-
-\_ block subsidy has been the main resouce of income throughout the years. Transactions fee is ~1% of block subsidy.
-
-\_ block subsidy declines by design, but transaction fee is also diminishing. Its dollar value doesn't decline same much though.
-
-\_ the security budget(bitcoin rewards to miners) has decreased to less than 1% of total circulations.
+Before offchain, what is onchain status quo?
 
 <OnchainIncome />
+
+Block subsidy has been the main resouce of income throughout the years. Transactions fee is ~1% of block subsidy.
+
+Block subsidy declines by design, but transaction fee is also diminishing. Its dollar value doesn't decline same much though.
+
+The security budget(bitcoin rewards to miners) has decreased to less than 1% of total circulations.
 
 ## offchain
 
 ### mempool.space
 
-One of Mempool.space's public APIs exposes every transaction that are accelerated by it in the history.
+One of Mempool.space's public APIs exposes every transaction that are accelerated by it in the history. 
 
-A piece of data:
+A piece of data: 
 
-`[{"txid":"825703bb6ad293df54cfc49c5bc7f2f210c3906ac7366ab3ea2fccbfe23c3872","status":"completed","added":1797372336,"lastUpdated":1797372876,"effectiveFee":3737,"effectiveVsize":3737,"feeDelta":25013,"blockHash":"000000000000000000016547f082b3e1361d9b06dbfebbec1cdf5cc1f0cca793","blockHeight":980329,"bidBoost":0,"boostVersion":"v2","pools":[102,143,116,2,110,43,105,4,94,6,44,115,111,171,36,73],"minedByPoolUniqueId":111,"canceled":0},...]`
+```json
+[
+  {
+    "txid": "825703bb...fe23c3872",
+    "status": "completed",
+    "added": 1797372336,
+    "lastUpdated": 1797372876,
+    "effectiveFee": 3737,
+    "effectiveVsize": 3737,
+    "feeDelta": 25013,
+    "blockHash": "00000000...f0cca793",
+    "blockHeight": 980329,
+    "bidBoost": 0,
+    "boostVersion": "v2",
+    "pools": [
+      102, 143, 116, 2, 110, 43, 105, 4,
+      94, 6, 44, 115, 111, 171, 36, 73
+    ],
+    "minedByPoolUniqueId": 111,
+    "canceled": 0
+  },
+  ...
+]
+```
 
 What's interesting is `feeDelta` and `bidBoost`, former is max bid for accelerating that transaction. Latter is actual additional bid in order for that transaction to be included in the block. So if a transaction already has paid enough sats, `bidBoost` would've been 0 and users would've been paid for nothing.
 
-Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note>. For example, for a
+Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note>. For example, for a 
 
 This is a broker service: mempool.space works as a frontend and delegate users request to mining pools. How mempool.space pays pools and how pools pay its miners are unclear.
 
 <AcceleratorPools />
-(TODO: combine both views, outlines is user payment and solid color is
-`bidBoost`, add another format for `feeDelta`)
+(TODO: combine both views, outlines is user payment and solid color is `bidBoost`, add another format for `feeDelta`)
 
 ## Summary
 
