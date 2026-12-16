@@ -39,10 +39,10 @@ export const SERIES: FeeSeries[] = [
   {
     id: "antpool",
     label: "AntPool",
-    source: "~284 sat/vB, Jan 2024 quote",
+    source: "50k service fee + bid to 2 sat/vB, Dec 2026 quote",
     color: "var(--series-7)",
     dashed: true,
-    cost: (vsize) => 284 * vsize,
+    cost: (vsize) => 50_000 + 2 * vsize,
   },
   {
     id: "mempool",
