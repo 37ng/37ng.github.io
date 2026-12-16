@@ -53,7 +53,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "next",
-    label: "onchain, next block / MARA Slipstream min",
+    label: "onchain, next block",
     source: "2 sat/vB, Dec 2026",
     color: "var(--color-ink-200)",
     cost: (vsize) => 2 * vsize,
@@ -64,6 +64,14 @@ export const SERIES: FeeSeries[] = [
     source: "0.1 sat/vB, late 2026",
     color: "var(--color-ink-400)",
     cost: (vsize) => 0.1 * vsize,
+  },
+  {
+    id: "mara",
+    label: "MARA Slipstream",
+    source: "max(2× priority, 2 sat/vB), no service fee, Dec 2026",
+    color: "#2b4fc7",
+    dashed: true,
+    cost: (vsize) => 2 * vsize,
   },
 ];
 
