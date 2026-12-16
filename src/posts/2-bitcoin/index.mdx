@@ -15,21 +15,21 @@ import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
 import { OffchainAssumeFromPublished } from "./diagrams/OffchainAssumeFromPublished";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 
-I came across [mempool.space](https://mempool.space). It's a bitcoin block explorer that provides service to accelerate transactions. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
+I came across [mempool.space](https://mempool.space) the other day. It's a bitcoin block explorer that provides service to accelerate transactions offchain. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
 
-So there exists an offchain market, which is intriguing! So I took some time to look at where and how much this market is. 
+This offchain market is intriguing, so I took a closer look.
 
 ## onchain
 
-Before that, I'm taking a look at onchain data status quo:
-
-_ block subsidy has been the main resouce of income throughout the years. Transactions fee is ~1% of block subsidy.
-
-_ block subsidy declines by design, but transaction fee is also diminishing. Its dollar value doesn't decline same much though.
-
-_ the security budget(bitcoin rewards to miners) has decreased to less than 1% of total circulations.
+Before offchain, what is onchain status quo?
 
 <OnchainIncome />
+
+Block subsidy has been the main resouce of income throughout the years. Transactions fee is ~1% of block subsidy.
+
+Block subsidy declines by design, but transaction fee is also diminishing. Its dollar value doesn't decline same much though.
+
+The security budget(bitcoin rewards to miners) has decreased to less than 1% of total circulations.
 
 ## offchain
 
