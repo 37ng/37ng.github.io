@@ -39,7 +39,30 @@ One of Mempool.space's public APIs exposes every transaction that are accelerate
 
 A piece of data: 
 
-`[{"txid":"825703bb6ad293df54cfc49c5bc7f2f210c3906ac7366ab3ea2fccbfe23c3872","status":"completed","added":1797372336,"lastUpdated":1797372876,"effectiveFee":3737,"effectiveVsize":3737,"feeDelta":25013,"blockHash":"000000000000000000016547f082b3e1361d9b06dbfebbec1cdf5cc1f0cca793","blockHeight":980329,"bidBoost":0,"boostVersion":"v2","pools":[102,143,116,2,110,43,105,4,94,6,44,115,111,171,36,73],"minedByPoolUniqueId":111,"canceled":0},...]`
+```json
+[
+  {
+    "txid": "825703bb...fe23c3872",
+    "status": "completed",
+    "added": 1797372336,
+    "lastUpdated": 1797372876,
+    "effectiveFee": 3737,
+    "effectiveVsize": 3737,
+    "feeDelta": 25013,
+    "blockHash": "00000000...f0cca793",
+    "blockHeight": 980329,
+    "bidBoost": 0,
+    "boostVersion": "v2",
+    "pools": [
+      102, 143, 116, 2, 110, 43, 105, 4,
+      94, 6, 44, 115, 111, 171, 36, 73
+    ],
+    "minedByPoolUniqueId": 111,
+    "canceled": 0
+  },
+  ...
+]
+```
 
 What's interesting is `feeDelta` and `bidBoost`, former is max bid for accelerating that transaction. Latter is actual additional bid in order for that transaction to be included in the block. So if a transaction already has paid enough sats, `bidBoost` would've been 0 and users would've been paid for nothing.
 
