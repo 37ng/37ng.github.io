@@ -32,7 +32,9 @@ _ the security budget(bitcoin rewards to miners) has decreased to less than 1% o
 
 <OnchainIncome />
 
-## offchain data from mempool.space
+## offchain
+
+### mempool.space
 
 One of Mempool.space's public APIs exposes every transaction that are accelerated by it in the history. 
 
@@ -49,9 +51,7 @@ This is a broker service: mempool.space works as a frontend and delegate users r
 <AcceleratorPools />
 (TODO: combine both views, outlines is user payment and solid color is `bidBoost`, add another format for `feeDelta`)
 
-Observed all published data, `feeDelta` highest is 30000 sats(verify this), and eyeballing website lowest payment is 120000 sats. For a conservative estimates, we 3x the feeDelta to get actual user payment.
-
-## offchain income, non-relayable transactions
+### non-relayable transactions
 
 Other than the data published by mempool.space, there are other easy-to-catch offchain activities: non-relayable txs.
 
@@ -72,5 +72,3 @@ pseudo chart in the main stage
 pseudo data that works as summary
 
 <OffchainAssumeFromPublished client:visible />
-
-<Note note="Explanation text">term</Note>
