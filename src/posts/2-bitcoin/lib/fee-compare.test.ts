@@ -14,7 +14,7 @@ test("mempool.space cost matches live estimate quotes", () => {
   assert.equal(mempoolCost(3_000), 140_000);
 });
 
-test("onchain typical fee for a 110 vB tx is 11 sats", () => {
+test("onchain minimum fee for a 110 vB tx is 11 sats", () => {
   const onchain = SERIES.find((series) => series.id === "onchain")!;
   assert.equal(Math.round(onchain.cost(110)), 11);
 });
@@ -35,5 +35,5 @@ test("formatSats", () => {
 
 test("AntPool is a flat 50k service fee plus the bid", () => {
   const antpool = SERIES.find((series) => series.id === "antpool")!;
-  assert.equal(antpool.cost(1_000), 50_050);
+  assert.equal(antpool.cost(1_000), 52_300);
 });
