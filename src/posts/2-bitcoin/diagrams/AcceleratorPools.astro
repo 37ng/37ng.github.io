@@ -7,6 +7,12 @@ import {
   paidAxisMax,
   yearTicks,
 } from "../lib/accelerator-pools";
+
+interface Props {
+  variant?: "stage" | "post";
+}
+
+const { variant = "post" } = Astro.props;
 ---
 
 <AcceleratorPools
@@ -16,4 +22,5 @@ import {
   years={yearTicks()}
   blocksPerBar={BLOCKS_PER_BAR}
   paidCeiling={{ btc: paidAxisMax("btc"), usd: paidAxisMax("usd") }}
+  variant={variant}
 />

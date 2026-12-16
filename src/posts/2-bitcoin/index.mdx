@@ -11,8 +11,6 @@ stageTone: "dark"
 
 import Note from "../../components/Note.astro";
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
-import BitcoinTimeline from "./diagrams/BitcoinTimeline.astro";
-import { OffchainAssumeFromPublished } from "./diagrams/OffchainAssumeFromPublished";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 
 I came across [mempool.space](https://mempool.space) the other day. It's a bitcoin block explorer that provides service to accelerate transactions offchain. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
@@ -35,9 +33,9 @@ The security budget(bitcoin rewards to miners) has decreased to less than 1% of 
 
 ### mempool.space
 
-One of Mempool.space's public APIs exposes every transaction that are accelerated by it in the history. 
+One of Mempool.space's public APIs exposes every transaction that are accelerated by it in the history.
 
-A piece of data: 
+A piece of data:
 
 ```json
 [
@@ -66,28 +64,20 @@ A piece of data:
 
 What's interesting is `feeDelta` and `bidBoost`, former is max bid for accelerating that transaction. Latter is actual additional bid in order for that transaction to be included in the block. So if a transaction already has paid enough sats, `bidBoost` would've been 0 and users would've been paid for nothing.
 
-Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note>. For example, for a 
+Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note>. For example, for a
 
 This is a broker service: mempool.space works as a frontend and delegate users request to mining pools. How mempool.space pays pools and how pools pay its miners are unclear.
 
 <AcceleratorPools />
-(TODO: combine both views, outlines is user payment and solid color is `bidBoost`, add another format for `feeDelta`)
+(TODO: combine both views, outlines is user payment and solid color is
+`bidBoost`, add another format for `feeDelta`)
 
 ## Summary
 
 ##### draft
+
 TODO:
 some visual fixes(json, use last chart in the stage)
 compare mempool.space to others, even no public data, MARA looks way cheaper
 how does these offchain transactions look onchain? effective fee is low but still included? effective fee will not change.
 pools force miners to include low fee transactions, that's why mempool.space has added and fresh txs. (wokao) how about we use its data again to visualize?
-
-
-
-pseudo chart in the main stage
-
-<BitcoinTimeline variant="post" />
-
-pseudo data that works as summary
-
-<OffchainAssumeFromPublished client:visible />

@@ -23,6 +23,7 @@ import {
 } from "./PoolStackChart";
 
 const PLOT_HEIGHT = 220;
+const STAGE_PLOT_HEIGHT = 120;
 const SWAP_MS = 360;
 const GAPLESS_ABOVE = 100;
 const OUTLINE = "var(--color-ink-400)";
@@ -43,6 +44,7 @@ interface AcceleratorPoolsProps {
   years: { index: number; year: string }[];
   blocksPerBar: number;
   paidCeiling: Record<Unit, number>;
+  variant?: "stage" | "post";
 }
 
 function inUnit(sats: number, row: AcceleratorRow, unit: Unit): number {
@@ -55,7 +57,9 @@ export function AcceleratorPools({
   years,
   blocksPerBar,
   paidCeiling,
+  variant = "post",
 }: AcceleratorPoolsProps) {
+  const stage = variant === "stage";
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -87,12 +91,22 @@ export function AcceleratorPools({
     observer.observe(node);
     return () => observer.disconnect();
   }, [expanded]);
+  const plotHeight = stage ? STAGE_PLOT_HEIGHT : PLOT_HEIGHT;
   const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
   return (
-    <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
+    <figure
+      className={
+        stage
+          ? "pointer-events-auto w-full text-ink-300"
+          : "not-prose my-10 w-full border border-ink-700 p-5 text-ink-300"
+      }
+    >
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-        <span className="text-signal-500">
+        <span
+          className="text-signal-500"
+          style={stage ? { color: "var(--hero-accent)" } : undefined}
+        >
           BTC offchain income, collected by mempool.space
         </span>
         <span className="whitespace-nowrap tabular-nums">
@@ -117,7 +131,7 @@ export function AcceleratorPools({
       <div className="mt-5 flex gap-2">
         <div
           className="relative w-12 shrink-0 font-mono text-[9px] tabular-nums"
-          style={{ height: PLOT_HEIGHT }}
+          style={{ height: plotHeight }}
           aria-hidden="true"
         >
           {ticks.map((tick) => (
@@ -133,7 +147,7 @@ export function AcceleratorPools({
 
         <div
           className="relative flex-1 touch-none select-none"
-          style={{ height: PLOT_HEIGHT }}
+          style={{ height: plotHeight }}
           role="img"
           aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}: outline is what users paid mempool.space, hatching is their max bid (feeDelta), solid is what pools got (bidBoost)${expanded ? `, stacked by pool${pool ? `, showing ${pool} alone` : ""}` : ""}.`}
         >
