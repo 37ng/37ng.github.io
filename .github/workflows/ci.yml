@@ -30,6 +30,7 @@ jobs:
           sparse-checkout: |
             data
             chain/onchain
+            chain/non-relayable
 
       - name: Setup Node
         uses: actions/setup-node@v5
