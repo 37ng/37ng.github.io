@@ -188,7 +188,13 @@ export function AcceleratorPools({
         </div>
       </div>
 
-      <PartLegend row={row} unit={unit} focus={part} onHover={setPart} />
+      <PartLegend
+        row={row}
+        unit={unit}
+        expanded={expanded}
+        focus={part}
+        onHover={setPart}
+      />
 
       <div
         className="overflow-hidden"
@@ -228,13 +234,16 @@ export function AcceleratorPools({
   );
 }
 
-function PartSwatch({ id }: { id: Part }) {
+const POOL_SWATCH =
+  "linear-gradient(90deg, var(--series-1) 0 33%, var(--series-2) 33% 66%, var(--series-3) 66%)";
+
+function PartSwatch({ id, expanded }: { id: Part; expanded: boolean }) {
   const style =
     id === "paid"
       ? { border: `1px solid ${OUTLINE}` }
       : id === "bid"
         ? { backgroundImage: HATCH, border: `1px solid ${OUTLINE}` }
-        : { background: SOLID };
+        : { background: expanded ? POOL_SWATCH : SOLID };
   return (
     <span
       className="h-2 w-2 shrink-0 translate-y-[-1px]"
@@ -247,11 +256,13 @@ function PartSwatch({ id }: { id: Part }) {
 function PartLegend({
   row,
   unit,
+  expanded,
   focus,
   onHover,
 }: {
   row: AcceleratorRow;
   unit: Unit;
+  expanded: boolean;
   focus: Part | null;
   onHover: (id: Part | null) => void;
 }) {
@@ -273,7 +284,7 @@ function PartLegend({
             transition: "opacity 140ms linear",
           }}
         >
-          <PartSwatch id={item.id} />
+          <PartSwatch id={item.id} expanded={expanded} />
           {item.label}
           <span className="text-ink-100">
             {formatValue(inUnit(row[item.id], row, unit), unit)}
