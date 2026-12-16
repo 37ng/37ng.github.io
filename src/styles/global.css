@@ -124,31 +124,21 @@ html[data-posts-open="true"] .stage-caption {
   pointer-events: none !important;
 }
 
+html[data-stage="prologue"] {
+  --stage-title-light: #142854;
+  --stage-body-light: #384b69;
+}
 .paper-sheet {
-  background-color: var(--color-paper-300);
+  background: radial-gradient(ellipse at 40% 35%, #fff 10%, #eef6ff 100%);
 }
 .paper-grid {
+  --fine: rgb(65 123 198 / 9%);
+  --major: rgb(65 123 198 / 12%);
   background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-paper-muted) 13%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-paper-muted) 13%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-paper-muted) 26%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-paper-muted) 26%, transparent) 1px,
-      transparent 1px
-    );
+    linear-gradient(to right, var(--fine) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--fine) 1px, transparent 1px),
+    linear-gradient(to right, var(--major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--major) 1px, transparent 1px);
   background-size:
     24px 24px,
     24px 24px,
@@ -165,12 +155,11 @@ html[data-posts-open="true"] .stage-caption {
 .paper-fibre {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
-  opacity: 0.12;
+  opacity: 0.065;
 }
 .paper-doodle {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-paper-ink) 42%, transparent);
-  stroke-width: 2.5;
+  stroke: #2454bc;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
