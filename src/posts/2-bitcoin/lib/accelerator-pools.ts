@@ -64,6 +64,8 @@ for (const field of ["bid", "paid"] as const) {
 
 export const BLOCKS_PER_BAR = raw.bar_blocks;
 
+const PILOT_BARS = 2;
+
 export interface AcceleratorRow extends StackRow {
   endMonth: string;
   bid: number;
@@ -72,6 +74,7 @@ export interface AcceleratorRow extends StackRow {
 
 export const BARS: AcceleratorRow[] = [...raw.bars]
   .sort((a, b) => a.first_block - b.first_block)
+  .slice(PILOT_BARS)
   .map((bar) => {
     const month = monthOf(bar.first_time);
     return {
