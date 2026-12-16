@@ -11,6 +11,7 @@ stageTone: "dark"
 
 import Note from "../../components/Note.astro";
 import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
+import { FeeCompare } from "./diagrams/FeeCompare";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 
 I came across [mempool.space](https://mempool.space) the other day. It's a bitcoin block explorer that provides service to accelerate transactions offchain. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
@@ -66,7 +67,7 @@ What's interesting is `feeDelta` and `bidBoost`, former is max bid for accelerat
 
 Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note> for including a transaction in the next block. The price is very high compared to onchain submission or even to other acceleration services. For example, for a 1-input-1-output P2WPKH(bc1q) transaction, ~110 vB, late-2026 median fee rate is about 0.1-0.15 sat/vB. So onchain fee is around 11 sats. Meanwhile, mempool.space would charge 75000vB.
 
-(claude, here)
+<FeeCompare client:visible />
 
 <AcceleratorPools />
 
@@ -75,11 +76,10 @@ Mempool.space charge users <Note note="max bid for the transaction">feeDelta</No
 ##### draft
 
 TODO:
-    visual:
-        unify the background color same as post card's
-        
+visual:
+unify the background color same as post card's
+
 compare mempool.space to others, even no public data, MARA looks way cheaper
 how does these offchain transactions look onchain? effective fee is low but still included? effective fee will not change.
 dig down disappeared pools and new pools
 pools force miners to include low fee transactions, that's why mempool.space **has added and fresh txs**. (wokao) how about we use its data again to visualize?
-
