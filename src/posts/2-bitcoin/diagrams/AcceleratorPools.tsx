@@ -3,6 +3,7 @@ import { UnitToggle } from "./UnitToggle";
 import { BLOCKS_PER_HALVING, formatHeight } from "../lib/bitcoin-timeline";
 import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
 import {
+  axisMaxOf,
   axisTicks,
   formatMonth,
   formatValue,
@@ -74,7 +75,10 @@ export function AcceleratorPools({
     () => rows.map((entry) => stackOf(entry, pools, unit)),
     [rows, pools, unit],
   );
-  const ceiling = paidCeiling[unit];
+  const ceiling = useMemo(
+    () => (expanded ? axisMaxOf(rows, pool, unit) : paidCeiling[unit]),
+    [expanded, rows, pool, unit, paidCeiling],
+  );
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
   const axisLabel = (tick: number) =>
     formatAxis(unit === "btc" ? toBtc(tick) : tick, unit);
@@ -120,7 +124,10 @@ export function AcceleratorPools({
           <div className="flex flex-wrap items-baseline gap-x-3 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
             <UnitToggle unit={unit} onChange={setUnit} />
             <span>
-              {formatValue(inUnit(row[part ?? "paid"], row, unit), unit)}
+              {formatValue(
+                inUnit(row[part ?? (expanded ? "sum" : "paid")], row, unit),
+                unit,
+              )}
             </span>
           </div>
           <div className="font-mono text-[9px] opacity-70">{footnote}</div>
@@ -149,7 +156,7 @@ export function AcceleratorPools({
           className="relative flex-1 touch-none select-none"
           style={{ height: plotHeight }}
           role="img"
-          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}: outline is what users paid mempool.space, hatching is their max bid (feeDelta), solid is what pools got (bidBoost)${expanded ? `, stacked by pool${pool ? `, showing ${pool} alone` : ""}` : ""}.`}
+          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}: ${expanded ? `what pools got (bidBoost), stacked by pool${pool ? `, showing ${pool} alone` : ""}` : "outline is what users paid mempool.space, hatching is their max bid (feeDelta), solid is what pools got (bidBoost)"}.`}
         >
           {ticks.map((tick) => (
             <div
@@ -202,13 +209,9 @@ export function AcceleratorPools({
         </div>
       </div>
 
-      <PartLegend
-        row={row}
-        unit={unit}
-        expanded={expanded}
-        focus={part}
-        onHover={setPart}
-      />
+      {expanded ? null : (
+        <PartLegend row={row} unit={unit} focus={part} onHover={setPart} />
+      )}
 
       <div
         className="overflow-hidden"
@@ -242,22 +245,20 @@ export function AcceleratorPools({
           setExpanded((open) => !open);
           setPool(null);
           setHovered(null);
+          setPart(null);
         }}
       />
     </figure>
   );
 }
 
-const POOL_SWATCH =
-  "linear-gradient(90deg, var(--series-1) 0 33%, var(--series-2) 33% 66%, var(--series-3) 66%)";
-
-function PartSwatch({ id, expanded }: { id: Part; expanded: boolean }) {
+function PartSwatch({ id }: { id: Part }) {
   const style =
     id === "paid"
       ? { border: `1px solid ${OUTLINE}` }
       : id === "bid"
         ? { backgroundImage: HATCH, border: `1px solid ${OUTLINE}` }
-        : { background: expanded ? POOL_SWATCH : SOLID };
+        : { background: SOLID };
   return (
     <span
       className="h-2 w-2 shrink-0 translate-y-[-1px]"
@@ -270,13 +271,11 @@ function PartSwatch({ id, expanded }: { id: Part; expanded: boolean }) {
 function PartLegend({
   row,
   unit,
-  expanded,
   focus,
   onHover,
 }: {
   row: AcceleratorRow;
   unit: Unit;
-  expanded: boolean;
   focus: Part | null;
   onHover: (id: Part | null) => void;
 }) {
@@ -298,7 +297,7 @@ function PartLegend({
             transition: "opacity 140ms linear",
           }}
         >
-          <PartSwatch id={item.id} expanded={expanded} />
+          <PartSwatch id={item.id} />
           {item.label}
           <span className="text-ink-100">
             {formatValue(inUnit(row[item.id], row, unit), unit)}
@@ -361,19 +360,23 @@ function Column({
       <div
         className={`chart-move pointer-events-none absolute bottom-0 border border-b-0 ${inset}`}
         style={{
-          height: `${position(inUnit(row.paid, row, unit), ceiling) * 100}%`,
+          height: expanded
+            ? 0
+            : `${position(inUnit(row.paid, row, unit), ceiling) * 100}%`,
           borderColor: active ? OUTLINE_ACTIVE : OUTLINE,
-          opacity: dim("paid"),
+          opacity: expanded ? 0 : dim("paid"),
           transitionDelay: delay,
         }}
       />
       <div
         className={`chart-move pointer-events-none absolute bottom-0 ${inset}`}
         style={{
-          height: `${position(inUnit(row.bid, row, unit), ceiling) * 100}%`,
+          height: expanded
+            ? 0
+            : `${position(inUnit(row.bid, row, unit), ceiling) * 100}%`,
           backgroundImage: HATCH,
           borderTop: `1px dashed ${active ? OUTLINE_ACTIVE : OUTLINE}`,
-          opacity: dim("bid"),
+          opacity: expanded ? 0 : dim("bid"),
           transitionDelay: delay,
         }}
       />
