@@ -507,6 +507,9 @@ html[data-theme="light"]:has(#post) .chart-mark {
     transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 420ms ease;
 }
+html[data-theme="dark"] .posts-fan-card-sheet .text-paper-ink {
+  color: #eef3f9;
+}
 .posts-fan[data-raised="true"] .posts-fan-card[data-active="true"] {
   --fan-lift: clamp(-64px, -17vw, -104px);
   z-index: 90;

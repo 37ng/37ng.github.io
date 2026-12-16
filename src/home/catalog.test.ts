@@ -27,7 +27,7 @@ test("manual order comes first and unlisted stages retain collection order", () 
   assert.equal(landingStage([]), "");
 });
 
-test("cards follow supplied caption order and select thumbnail, custom art or text", () => {
+test("cards follow supplied caption order and select thumbnail, full-face art or text", () => {
   const posts = [
     { ...stage("new"), description: "fallback copy" },
     { ...stage("bitcoin"), heroImage: "thumb.webp", stageImage: "full.webp" },
@@ -40,7 +40,8 @@ test("cards follow supplied caption order and select thumbnail, custom art or te
   );
   assert.match(
     html,
-    /000.*fallback copy.*001.*thumb\.webp.*002.*paper-grid-card/s,
+    /fallback copy.*thumb\.webp.*posts-fan-card-sheet.*paper-grid-card/s,
   );
+  assert.equal(html.match(/aspect-square/g)?.length, 2);
   assert.doesNotMatch(html, /full\.webp/);
 });

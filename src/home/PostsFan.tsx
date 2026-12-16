@@ -85,6 +85,7 @@ export function PostsFan({ posts }: { posts: Stage[] }) {
         <div ref={fanRef} data-raised={raised} className="posts-fan w-full">
           {posts.map((post, i) => {
             const Art = artFor(post.id);
+            const sheetFace = !post.heroImage && !!Art;
             return (
               <a
                 key={post.id}
@@ -97,9 +98,14 @@ export function PostsFan({ posts }: { posts: Stage[] }) {
                 onClick={guardTap}
                 data-active={active === i}
                 style={{ "--d": i - mid, "--i": i } as CSSProperties}
-                className="posts-fan-card pointer-events-auto block overflow-hidden bg-paper-200 no-underline"
+                className={`posts-fan-card pointer-events-auto block overflow-hidden no-underline ${
+                  sheetFace ? "posts-fan-card-sheet" : "bg-paper-200"
+                }`}
               >
-                <div className="relative px-3.5 pt-3">
+                {sheetFace && Art && <Art grid="card" />}
+                <div
+                  className={`relative pt-3 ${sheetFace ? "pr-3.5 pl-[calc(14%+10px)]" : "px-3.5"}`}
+                >
                   <div
                     ref={(el) => {
                       titleRefs.current[post.id] = el;
@@ -110,23 +116,23 @@ export function PostsFan({ posts }: { posts: Stage[] }) {
                     {post.title}
                   </div>
                 </div>
-                <div className="relative m-3 aspect-square overflow-hidden">
-                  {post.heroImage ? (
-                    <div
-                      className="absolute inset-0 bg-cover bg-center"
-                      style={{
-                        backgroundImage: `url(${post.heroImage})`,
-                        filter: "saturate(0.86) contrast(1.02)",
-                      }}
-                    />
-                  ) : Art ? (
-                    <Art grid="card" />
-                  ) : (
-                    <p className="absolute inset-0 overflow-hidden font-[family-name:var(--font-display)] text-[11px] leading-[1.35] text-paper-ink">
-                      {post.description}
-                    </p>
-                  )}
-                </div>
+                {!sheetFace && (
+                  <div className="relative m-3 aspect-square overflow-hidden">
+                    {post.heroImage ? (
+                      <div
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{
+                          backgroundImage: `url(${post.heroImage})`,
+                          filter: "saturate(0.86) contrast(1.02)",
+                        }}
+                      />
+                    ) : (
+                      <p className="absolute inset-0 overflow-hidden font-[family-name:var(--font-display)] text-[11px] leading-[1.35] text-paper-ink">
+                        {post.description}
+                      </p>
+                    )}
+                  </div>
+                )}
               </a>
             );
           })}
