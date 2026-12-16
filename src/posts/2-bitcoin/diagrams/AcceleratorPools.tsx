@@ -3,24 +3,20 @@ import { UnitToggle } from "./UnitToggle";
 import { BLOCKS_PER_HALVING, formatHeight } from "../lib/bitcoin-timeline";
 import { formatAxis, sweepDelay } from "../lib/onchain-revenue";
 import {
-  axisMaxOf,
   axisTicks,
-  amountOf,
   formatMonth,
-  formatShare,
   formatValue,
   position,
-  shareOfMonth,
   stackOf,
   toBtc,
-  totalOf,
+  unitMark,
   type PoolSeries,
+  type Segment,
   type Unit,
 } from "../lib/pool-stack";
 import type { AcceleratorRow } from "../lib/accelerator-pools";
 import {
   BarLabel,
-  PoolColumn,
   PoolLegend,
   PoolsToggle,
   type Chart,
@@ -28,6 +24,18 @@ import {
 
 const PLOT_HEIGHT = 220;
 const SWAP_MS = 360;
+const GAPLESS_ABOVE = 100;
+const OUTLINE = "var(--color-ink-400)";
+const OUTLINE_ACTIVE = "var(--color-ink-100)";
+const SOLID = "var(--color-signal-500)";
+const HATCH = `repeating-linear-gradient(135deg, color-mix(in srgb, ${OUTLINE} 70%, transparent) 0 1px, transparent 1px 4px)`;
+
+const PARTS = [
+  { id: "paid", label: "user payment" },
+  { id: "bid", label: "feeDelta, max bid" },
+  { id: "sum", label: "bidBoost, to pools" },
+] as const;
+type Part = (typeof PARTS)[number]["id"];
 
 interface AcceleratorPoolsProps {
   rows: AcceleratorRow[];
@@ -53,6 +61,7 @@ export function AcceleratorPools({
   const [expanded, setExpanded] = useState(false);
   const [pool, setPool] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [part, setPart] = useState<Part | null>(null);
 
   const selected = cursor ?? rows.length - 1;
   const row = rows[selected];
@@ -61,12 +70,7 @@ export function AcceleratorPools({
     () => rows.map((entry) => stackOf(entry, pools, unit)),
     [rows, pools, unit],
   );
-  const poolCeiling = useMemo(
-    () => axisMaxOf(rows, pool, unit),
-    [rows, pool, unit],
-  );
-  const barCeiling = paidCeiling[unit];
-  const ceiling = expanded ? poolCeiling : barCeiling;
+  const ceiling = paidCeiling[unit];
   const ticks = useMemo(() => axisTicks(ceiling), [ceiling]);
   const axisLabel = (tick: number) =>
     formatAxis(unit === "btc" ? toBtc(tick) : tick, unit);
@@ -85,19 +89,11 @@ export function AcceleratorPools({
   }, [expanded]);
   const footnote = `${formatHeight(blocksPerBar)} blocks (~1 month, 1/${BLOCKS_PER_HALVING / blocksPerBar} of a halving) per bar`;
 
-  const value = expanded
-    ? pool
-      ? (amountOf(row, pool, unit) ?? 0)
-      : totalOf(row, unit)
-    : inUnit(row.paid, row, unit);
-
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <span className="text-signal-500">
-          {expanded
-            ? "BTC offchain miner income, routed through mempool.space"
-            : "BTC offchain income, collected by mempool.space"}
+          BTC offchain income, collected by mempool.space
         </span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(rows[0].month)} —{" "}
@@ -109,7 +105,9 @@ export function AcceleratorPools({
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3 font-[family-name:var(--font-display)] text-2xl font-semibold tabular-nums text-ink-50 sm:text-3xl">
             <UnitToggle unit={unit} onChange={setUnit} />
-            <span>{formatValue(value, unit)}</span>
+            <span>
+              {formatValue(inUnit(row[part ?? "paid"], row, unit), unit)}
+            </span>
           </div>
           <div className="font-mono text-[9px] opacity-70">{footnote}</div>
         </div>
@@ -137,7 +135,7 @@ export function AcceleratorPools({
           className="relative flex-1 touch-none select-none"
           style={{ height: PLOT_HEIGHT }}
           role="img"
-          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}, ${expanded ? `what mempool.space paid pools, stacked by pool${pool ? `, showing ${pool} alone` : ""}` : "what users paid mempool.space"}.`}
+          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}: outline is what users paid mempool.space, hatching is their max bid (feeDelta), solid is what pools got (bidBoost)${expanded ? `, stacked by pool${pool ? `, showing ${pool} alone` : ""}` : ""}.`}
         >
           {ticks.map((tick) => (
             <div
@@ -152,48 +150,21 @@ export function AcceleratorPools({
             />
           ))}
 
-          <div
-            className="absolute inset-0 flex"
-            style={{
-              opacity: expanded ? 0 : 1,
-              pointerEvents: expanded ? "none" : undefined,
-              transition: `opacity ${SWAP_MS}ms ease`,
-            }}
-            aria-hidden={expanded}
-          >
+          <div className="absolute inset-0 flex">
             {rows.map((entry, index) => (
               <Column
                 key={entry.key}
                 row={entry}
-                index={index}
-                count={rows.length}
-                unit={unit}
-                ceiling={barCeiling}
-                active={!expanded && selected === index}
-                onCursor={setCursor}
-              />
-            ))}
-          </div>
-          <div
-            className="absolute inset-0 flex"
-            style={{
-              opacity: expanded ? 1 : 0,
-              pointerEvents: expanded ? undefined : "none",
-              transition: `opacity ${SWAP_MS}ms ease`,
-            }}
-            aria-hidden={!expanded}
-          >
-            {rows.map((entry, index) => (
-              <PoolColumn
-                key={entry.key}
                 stack={stacks[index]}
-                count={rows.length}
-                ceiling={poolCeiling}
                 index={index}
-                cursor={expanded ? selected : null}
-                selected={pool}
-                focus={pool ?? hovered}
+                count={rows.length}
                 unit={unit}
+                ceiling={ceiling}
+                active={selected === index}
+                expanded={expanded}
+                pool={pool}
+                poolFocus={pool ?? hovered}
+                part={part}
                 onCursor={setCursor}
                 onToggle={togglePool}
               />
@@ -217,6 +188,8 @@ export function AcceleratorPools({
         </div>
       </div>
 
+      <PartLegend row={row} unit={unit} focus={part} onHover={setPart} />
+
       <div
         className="overflow-hidden"
         style={{
@@ -226,7 +199,7 @@ export function AcceleratorPools({
       >
         <div
           ref={legendRef}
-          key={expanded ? "pools" : "parts"}
+          key={expanded ? "pools" : "none"}
           className="legend-swap flow-root"
         >
           {expanded ? (
@@ -255,29 +228,100 @@ export function AcceleratorPools({
   );
 }
 
+function PartSwatch({ id }: { id: Part }) {
+  const style =
+    id === "paid"
+      ? { border: `1px solid ${OUTLINE}` }
+      : id === "bid"
+        ? { backgroundImage: HATCH, border: `1px solid ${OUTLINE}` }
+        : { background: SOLID };
+  return (
+    <span
+      className="h-2 w-2 shrink-0 translate-y-[-1px]"
+      style={style}
+      aria-hidden="true"
+    />
+  );
+}
+
+function PartLegend({
+  row,
+  unit,
+  focus,
+  onHover,
+}: {
+  row: AcceleratorRow;
+  unit: Unit;
+  focus: Part | null;
+  onHover: (id: Part | null) => void;
+}) {
+  return (
+    <div
+      className="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[10px] tabular-nums"
+      onPointerLeave={() => onHover(null)}
+    >
+      {PARTS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onPointerEnter={() => onHover(item.id)}
+          onFocus={() => onHover(item.id)}
+          onBlur={() => onHover(null)}
+          className="flex cursor-default items-baseline gap-1.5 py-0.5 text-ink-200"
+          style={{
+            opacity: focus && focus !== item.id ? 0.35 : 1,
+            transition: "opacity 140ms linear",
+          }}
+        >
+          <PartSwatch id={item.id} />
+          {item.label}
+          <span className="text-ink-100">
+            {formatValue(inUnit(row[item.id], row, unit), unit)}
+            <span className="ml-1 opacity-50">{unitMark(unit)}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Column({
   row,
+  stack,
   index,
   count,
   unit,
   ceiling,
   active,
+  expanded,
+  pool,
+  poolFocus,
+  part,
   onCursor,
+  onToggle,
 }: {
   row: AcceleratorRow;
+  stack: Segment[];
   index: number;
   count: number;
   unit: Unit;
   ceiling: number;
   active: boolean;
+  expanded: boolean;
+  pool: string | null;
+  poolFocus: string | null;
+  part: Part | null;
   onCursor: (index: number) => void;
+  onToggle: (id: string) => void;
 }) {
-  const height = position(inUnit(row.paid, row, unit), ceiling);
   const sweep = `${sweepDelay(index, count)}ms`;
+  const delay = `${sweep}, ${sweep}, 0ms`;
+  const dim = (id: Part) => (part && part !== id ? 0.2 : 1);
+  const inset = count > GAPLESS_ABOVE ? "inset-x-0" : "inset-x-px";
 
   return (
     <div
-      className="relative h-full flex-1"
+      className={`relative h-full flex-1 ${expanded ? "cursor-pointer" : ""}`}
       onPointerEnter={() => onCursor(index)}
     >
       {active && (
@@ -290,13 +334,52 @@ function Column({
         />
       )}
       <div
-        className="chart-move absolute inset-x-px bottom-0 border border-b-0"
+        className={`chart-move pointer-events-none absolute bottom-0 border border-b-0 ${inset}`}
         style={{
-          height: `${height * 100}%`,
-          borderColor: active ? "var(--color-ink-100)" : "var(--color-ink-400)",
-          transitionDelay: `${sweep}, ${sweep}, 0ms`,
+          height: `${position(inUnit(row.paid, row, unit), ceiling) * 100}%`,
+          borderColor: active ? OUTLINE_ACTIVE : OUTLINE,
+          opacity: dim("paid"),
+          transitionDelay: delay,
         }}
       />
+      <div
+        className={`chart-move pointer-events-none absolute bottom-0 ${inset}`}
+        style={{
+          height: `${position(inUnit(row.bid, row, unit), ceiling) * 100}%`,
+          backgroundImage: HATCH,
+          borderTop: `1px dashed ${active ? OUTLINE_ACTIVE : OUTLINE}`,
+          opacity: dim("bid"),
+          transitionDelay: delay,
+        }}
+      />
+      {stack.map((segment) => {
+        const alone = pool === segment.pool.id;
+        const gone = pool !== null && !alone;
+        const base = alone ? 0 : segment.base;
+        const bottom = gone ? 0 : position(base, ceiling);
+        const top = gone ? 0 : position(base + segment.value, ceiling);
+        const faded = expanded && poolFocus && poolFocus !== segment.pool.id;
+        return (
+          <div
+            key={segment.pool.id}
+            className={`chart-move absolute ${inset}`}
+            title={
+              expanded
+                ? `${segment.pool.id} · ${formatValue(segment.value, unit)} ${unitMark(unit)}`
+                : undefined
+            }
+            onClick={expanded ? () => onToggle(segment.pool.id) : undefined}
+            style={{
+              background: expanded ? segment.pool.color : SOLID,
+              bottom: `${bottom * 100}%`,
+              height: `${(top - bottom) * 100}%`,
+              opacity: gone ? 0 : faded ? 0.12 : dim("sum"),
+              pointerEvents: gone || !expanded ? "none" : undefined,
+              transitionDelay: delay,
+            }}
+          />
+        );
+      })}
     </div>
   );
 }

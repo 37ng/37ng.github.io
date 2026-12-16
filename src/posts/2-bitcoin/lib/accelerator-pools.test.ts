@@ -307,3 +307,10 @@ test("the payment axis clears the tallest bar, in either unit", () => {
     assert.ok(paidAxisMax(unit) < top * 2.5);
   }
 });
+
+test("pools get no more than the bid, and the bid no more than the payment", () => {
+  for (const row of BARS) {
+    assert.ok(row.sum <= row.bid, row.month);
+    assert.ok(row.bid <= row.paid, row.month);
+  }
+});
