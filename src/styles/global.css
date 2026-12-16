@@ -19,12 +19,12 @@
   --color-warn-500: #f59e0b;
   --color-danger-500: #f87171;
 
-  --color-paper-100: #f1e9da;
-  --color-paper-200: #e9e0cf;
-  --color-paper-300: #d9ccb5;
-  --color-paper-ink: #211c14;
-  --color-paper-body: #4a4235;
-  --color-paper-muted: #6f6555;
+  --color-paper-100: #fcfcfa;
+  --color-paper-200: #f5f5f1;
+  --color-paper-300: #ecece6;
+  --color-paper-ink: #1b1e23;
+  --color-paper-body: #464b53;
+  --color-paper-muted: #6b717a;
 
   --font-display: "Fraunces", "Iowan Old Style", ui-serif, serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -125,30 +125,65 @@ html[data-posts-open="true"] .stage-caption {
 }
 
 .paper-sheet {
-  background-color: var(--color-paper-300);
+  --sheet-hi: #ffffff;
+  --sheet-bg: #f6f7f5;
+  --sheet-lo: #e9ecef;
+  --sheet-grid: #3f78c0;
+  --sheet-minor: 11%;
+  --sheet-major: 22%;
+  --sheet-stroke: color-mix(in srgb, #1d232c 80%, transparent);
+  --sheet-margin: color-mix(in srgb, #d72d1a 55%, transparent);
+  --sheet-fibre-blend: multiply;
+  --sheet-fibre: 0.07;
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 28% 18%,
+      var(--sheet-hi),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 90% 70% at 90% 110%,
+      var(--sheet-lo),
+      transparent 70%
+    ),
+    var(--sheet-bg);
+}
+html[data-theme="dark"] .paper-sheet {
+  --sheet-hi: #1b2a40;
+  --sheet-bg: #0c131e;
+  --sheet-lo: #070b12;
+  --sheet-grid: #8fb8ec;
+  --sheet-minor: 7%;
+  --sheet-major: 15%;
+  --sheet-stroke: color-mix(in srgb, #eef3f9 88%, transparent);
+  --sheet-margin: color-mix(in srgb, #ff5a44 70%, transparent);
+  --sheet-fibre-blend: screen;
+  --sheet-fibre: 0.05;
+}
+html[data-theme="dark"][data-stage="prologue"] {
+  --stage-title: var(--color-ink-50);
+  --stage-body: var(--color-ink-300);
+}
+html[data-theme="dark"][data-posts-open="true"][data-stage="prologue"]
+  .stage-layer {
+  filter: saturate(0.8) brightness(0.8) blur(1px);
 }
 .paper-grid {
+  --minor: color-mix(
+    in srgb,
+    var(--sheet-grid) var(--sheet-minor),
+    transparent
+  );
+  --major: color-mix(
+    in srgb,
+    var(--sheet-grid) var(--sheet-major),
+    transparent
+  );
   background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-paper-muted) 13%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-paper-muted) 13%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-paper-muted) 26%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-paper-muted) 26%, transparent) 1px,
-      transparent 1px
-    );
+    linear-gradient(to right, var(--minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--minor) 1px, transparent 1px),
+    linear-gradient(to right, var(--major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--major) 1px, transparent 1px);
   background-size:
     24px 24px,
     24px 24px,
@@ -162,15 +197,26 @@ html[data-posts-open="true"] .stage-caption {
     40px 40px,
     40px 40px;
 }
+.paper-margin {
+  left: clamp(32px, 9vw, 168px);
+  width: 2px;
+  background: var(--sheet-margin);
+  box-shadow: 5px 0 0 -0.5px var(--sheet-margin);
+}
+.paper-margin-card {
+  left: 14%;
+  width: 1px;
+  box-shadow: 3px 0 0 -0.25px var(--sheet-margin);
+}
 .paper-fibre {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-  opacity: 0.12;
+  mix-blend-mode: var(--sheet-fibre-blend);
+  opacity: var(--sheet-fibre);
 }
 .paper-doodle {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-paper-ink) 42%, transparent);
-  stroke-width: 2.5;
+  stroke: var(--sheet-stroke);
+  stroke-width: 2.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
