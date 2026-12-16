@@ -35,5 +35,5 @@ test("formatSats", () => {
 
 test("AntPool is a flat 50k service fee plus the bid", () => {
   const antpool = SERIES.find((series) => series.id === "antpool")!;
-  assert.equal(antpool.cost(111), 50_222);
+  assert.equal(antpool.cost(1_000), 50_050);
 });

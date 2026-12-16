@@ -37,9 +37,9 @@ export const SERIES: FeeSeries[] = [
   {
     id: "antpool",
     label: "AntPool",
-    source: "50k service fee + bid to 2 sat/vB, Dec 2026 quote",
+    source: "50k service fee + bid from 0.1 to 0.15 sat/vB, Dec 2026 quote",
     color: "var(--series-7)",
-    cost: (vsize) => 50_000 + 2 * vsize,
+    cost: (vsize) => 50_000 + 0.05 * vsize,
   },
   {
     id: "mempool",
@@ -47,13 +47,6 @@ export const SERIES: FeeSeries[] = [
     source: "75k base + 50k above 1,000 vB + min bid, Dec 2026",
     color: "var(--color-signal-500)",
     cost: mempoolCost,
-  },
-  {
-    id: "next",
-    label: "onchain, next block",
-    source: "2 sat/vB, Dec 2026",
-    color: "var(--color-ink-200)",
-    cost: (vsize) => 2 * vsize,
   },
   {
     id: "onchain",
