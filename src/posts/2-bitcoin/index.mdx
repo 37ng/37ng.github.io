@@ -67,7 +67,7 @@ What's interesting is `feeDelta` and `bidBoost`, former is max bid for accelerat
 
 Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note> for including a transaction in the next block. The price is very high compared to onchain submission, and even to other acceleration services. For a 1-input-1-output P2WPKH(bc1q) transaction, ~110 vB (quotes collected 2026-12-16):
 
-- **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 average (total fees / total vsize) is ~2.4 sat/vB, so ~264 sats.
+- **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.
 - **MARA Slipstream**: submit the transaction to MARA directly, at a fee rate of at least max(2 × priority rate, 2 sat/vB), paid onchain with no service fee. ~220 sats.
 - **AntPool**: a flat 50,000 sats service fee + (target − current fee rate) × vsize. ~50,000 sats.
 - **mempool.space**: 75,000 sats base + 50,000 sats above 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.
