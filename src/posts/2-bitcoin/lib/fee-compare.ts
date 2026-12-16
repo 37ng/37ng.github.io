@@ -25,7 +25,6 @@ export const SERIES: FeeSeries[] = [
     label: "ViaBTC",
     source: "1,200 sat/vB, Dec 2026 quote",
     color: "var(--series-3)",
-    dashed: true,
     cost: (vsize) => 1_200 * vsize,
   },
   {
@@ -33,7 +32,6 @@ export const SERIES: FeeSeries[] = [
     label: "F2Pool",
     source: "800 sat/vB, Dec 2026 quote",
     color: "var(--series-5)",
-    dashed: true,
     cost: (vsize) => 800 * vsize,
   },
   {
@@ -41,7 +39,6 @@ export const SERIES: FeeSeries[] = [
     label: "AntPool",
     source: "50k service fee + bid to 2 sat/vB, Dec 2026 quote",
     color: "var(--series-7)",
-    dashed: true,
     cost: (vsize) => 50_000 + 2 * vsize,
   },
   {
@@ -64,14 +61,6 @@ export const SERIES: FeeSeries[] = [
     source: "0.1 sat/vB, late 2026",
     color: "var(--color-ink-400)",
     cost: (vsize) => 0.1 * vsize,
-  },
-  {
-    id: "mara",
-    label: "MARA Slipstream",
-    source: "max(2× priority, 2 sat/vB), no service fee, Dec 2026",
-    color: "#2b4fc7",
-    dashed: true,
-    cost: (vsize) => 2 * vsize,
   },
 ];
 
