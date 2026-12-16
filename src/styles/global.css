@@ -467,7 +467,7 @@ html[data-theme="light"]:has(#post) .chart-mark {
 
 :root {
   --fan-w: clamp(112px, 26vw, 200px);
-  --fan-h: calc(var(--fan-w) * 1.34);
+  --fan-h: calc(var(--fan-w) + 30px);
   --fan-gap: clamp(46px, 11vw, 118px);
   --fan-peek: clamp(54px, 11vw, 96px);
 }
