@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { unified, rehypeHeadingIds } from "@astrojs/markdown-remark";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import rehypeExternalLinks from "rehype-external-links";
 import remarkHideDraft from "./src/plugins/remark-hide-draft.mjs";
 
 export default defineConfig({
@@ -15,6 +16,7 @@ export default defineConfig({
     processor: unified({
       remarkPlugins: [remarkHideDraft],
       rehypePlugins: [
+        [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
         rehypeHeadingIds,
         [
           rehypeAutolinkHeadings,
