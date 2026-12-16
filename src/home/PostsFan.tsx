@@ -100,15 +100,12 @@ export function PostsFan({ posts }: { posts: Stage[] }) {
                 className="posts-fan-card pointer-events-auto block overflow-hidden bg-paper-200 no-underline"
               >
                 <div className="relative px-3.5 pt-3">
-                  <div className="font-mono text-[9px] text-paper-muted">
-                    {cardNo(i)}
-                  </div>
                   <div
                     ref={(el) => {
                       titleRefs.current[post.id] = el;
                       if (el) fitTitleToOneLine(el);
                     }}
-                    className="mt-0.5 overflow-hidden font-[family-name:var(--font-display)] text-[15px] leading-[1.12] font-semibold whitespace-nowrap text-ellipsis text-paper-ink"
+                    className="overflow-hidden font-[family-name:var(--font-display)] text-[15px] leading-[1.12] font-semibold whitespace-nowrap text-ellipsis text-paper-ink"
                   >
                     {post.title}
                   </div>
@@ -129,9 +126,6 @@ export function PostsFan({ posts }: { posts: Stage[] }) {
                       {post.description}
                     </p>
                   )}
-                </div>
-                <div className="absolute right-3.5 bottom-3 left-3.5 font-mono text-[9px] text-paper-muted">
-                  {post.date}
                 </div>
               </a>
             );
