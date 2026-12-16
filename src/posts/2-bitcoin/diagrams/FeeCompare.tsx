@@ -140,9 +140,7 @@ export function FeeCompare() {
                 d={paths[index]}
                 fill="none"
                 stroke={series.color}
-                strokeWidth={
-                  series.id === "mempool" || series.id === "mara" ? 2.5 : 1.5
-                }
+                strokeWidth={series.id === "mempool" ? 2.5 : 1.5}
                 strokeDasharray={series.dashed ? "4 3" : undefined}
                 vectorEffect="non-scaling-stroke"
                 opacity={focus && focus !== series.id ? 0.15 : 1}
