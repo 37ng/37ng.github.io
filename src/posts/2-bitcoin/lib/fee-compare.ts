@@ -23,15 +23,15 @@ export const SERIES: FeeSeries[] = [
   {
     id: "viabtc",
     label: "ViaBTC",
-    source: "~1,480 sat/vB, Jan 2024 quote",
+    source: "1,200 sat/vB, Dec 2026 quote",
     color: "var(--series-3)",
     dashed: true,
-    cost: (vsize) => 1_480 * vsize,
+    cost: (vsize) => 1_200 * vsize,
   },
   {
     id: "f2pool",
     label: "F2Pool",
-    source: "800 sat/vB, Jan 2024 quote",
+    source: "800 sat/vB, Dec 2026 quote",
     color: "var(--series-5)",
     dashed: true,
     cost: (vsize) => 800 * vsize,
@@ -53,7 +53,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "next",
-    label: "onchain, next block",
+    label: "onchain, next block / MARA Slipstream min",
     source: "2 sat/vB, Dec 2026",
     color: "var(--color-ink-200)",
     cost: (vsize) => 2 * vsize,
