@@ -347,6 +347,14 @@ h6 {
   padding: 0;
   color: var(--color-ink-100);
 }
+.astro-code,
+.astro-code span {
+  color: var(--shiki-dark);
+}
+html[data-theme="light"]:has(#post) .astro-code,
+html[data-theme="light"]:has(#post) .astro-code span {
+  color: var(--shiki-light);
+}
 .prose-tech a {
   color: var(--color-ink-50);
   text-decoration: none;

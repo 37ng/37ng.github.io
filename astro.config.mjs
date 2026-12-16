@@ -13,6 +13,10 @@ export default defineConfig({
   site: "https://37ng.github.io",
   integrations: [react(), mdx()],
   markdown: {
+    shikiConfig: {
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: false,
+    },
     processor: unified({
       remarkPlugins: [remarkHideDraft],
       rehypePlugins: [
