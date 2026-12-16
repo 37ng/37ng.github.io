@@ -16,6 +16,13 @@ export function PrologueSheet({
             : "paper-grid absolute inset-0"
         }
       />
+      <div
+        className={
+          grid === "card"
+            ? "paper-margin paper-margin-card absolute inset-y-0"
+            : "paper-margin absolute inset-y-0"
+        }
+      />
 
       <svg
         className="pointer-events-none absolute inset-0 h-full w-full"
