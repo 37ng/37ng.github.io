@@ -59,16 +59,16 @@ html {
 html[data-theme="light"]:has(#post) {
   color-scheme: light;
 
-  --color-ink-950: #f7f3ea;
-  --color-ink-900: #f2ede1;
-  --color-ink-800: #e8e1d1;
-  --color-ink-700: #d5cab4;
-  --color-ink-600: #bdb098;
-  --color-ink-400: #786d54;
-  --color-ink-300: #6b6151;
-  --color-ink-200: #4d4536;
-  --color-ink-100: #332c21;
-  --color-ink-50: #1d1810;
+  --color-ink-950: var(--color-paper-200);
+  --color-ink-900: var(--color-paper-300);
+  --color-ink-800: #e3e3dc;
+  --color-ink-700: #d1d1ca;
+  --color-ink-600: #b6b7b0;
+  --color-ink-400: var(--color-paper-muted);
+  --color-ink-300: #5a5f67;
+  --color-ink-200: var(--color-paper-body);
+  --color-ink-100: #30343a;
+  --color-ink-50: var(--color-paper-ink);
 }
 
 html[data-theme="light"] .theme-when-dark,
