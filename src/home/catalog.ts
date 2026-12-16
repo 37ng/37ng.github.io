@@ -9,7 +9,7 @@ export type Stage = Pick<
   heroImage?: string;
 };
 
-const POST_ORDER = ["prologue", "bitcoin"];
+const POST_ORDER = ["draft", "prologue", "bitcoin"];
 
 export function sortCurated<T extends { id: string }>(
   posts: T[],
