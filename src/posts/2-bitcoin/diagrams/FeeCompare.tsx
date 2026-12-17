@@ -58,7 +58,7 @@ export function FeeCompare() {
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
       <div className="flex flex-col gap-1 font-mono text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <span className="text-signal-500">
-          sats to get a transaction into the next block
+          onchain fees and acceleration quotes (sats)
         </span>
         <span className="whitespace-nowrap tabular-nums">log–log</span>
       </div>
@@ -102,7 +102,7 @@ export function FeeCompare() {
           onPointerMove={pick}
           onPointerDown={pick}
           role="img"
-          aria-label={`Cost in sats to confirm a transaction in the next block by size, ${VSIZE_MIN} to ${VSIZE_MAX.toLocaleString("en-US")} vB, on log scales: ${SERIES.map((series) => `${series.label} ${formatSats(series.cost(vsize))}`).join(", ")} at ${vsize} vB.`}
+          aria-label={`Illustrative fees in sats by size, ${VSIZE_MIN} to ${VSIZE_MAX.toLocaleString("en-US")} vB, on log scales: ${SERIES.map((series) => `${series.label} ${formatSats(series.cost(vsize))}`).join(", ")} at ${vsize} vB.`}
         >
           {Y_TICKS.map((tick) => (
             <div

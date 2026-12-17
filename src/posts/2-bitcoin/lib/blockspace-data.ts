@@ -1,5 +1,5 @@
 export const BLOCKSPACE_DATA_URL =
-  "https://raw.githubusercontent.com/37ng/bitcoin-private-blockspace/main";
+  "https://raw.githubusercontent.com/37ng/bitcoin-private-blockspace/b45daefb0980649cface60472634bdf4bc25035e";
 
 export async function fetchBlockspace<T>(path: string): Promise<T> {
   const url = `${BLOCKSPACE_DATA_URL}/${path}`;

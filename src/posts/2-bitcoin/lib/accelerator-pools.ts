@@ -1,5 +1,5 @@
 import priceRaw from "../data/price.json";
-import { fetchBlockspace } from "./blockspace-data";
+import raw from "../data/accelerations.json";
 import { monthOf } from "./onchain-revenue";
 import {
   axisMaxOf,
@@ -37,34 +37,9 @@ export {
   type Unit,
 } from "./pool-stack";
 
-interface Raw {
-  bar_blocks: number;
-  bars: {
-    first_block: number;
-    first_time: number;
-    last_time: number;
-    pools: Record<string, number>;
-    sum: number;
-    bid: number;
-    paid: number;
-  }[];
-}
-
 const PRICE = priceRaw as Record<string, number>;
 
-export const ACCELERATOR_POOLS_PATH = "data/mempool_space_by_height.json";
-
-const raw = await fetchBlockspace<Raw>(ACCELERATOR_POOLS_PATH);
-
-for (const field of ["bid", "paid"] as const) {
-  if (raw.bars.some((bar) => typeof bar[field] !== "number")) {
-    throw new Error(`${ACCELERATOR_POOLS_PATH} has bars without "${field}"`);
-  }
-}
-
 export const BLOCKS_PER_BAR = raw.bar_blocks;
-
-const PILOT_BARS = 2;
 
 export interface AcceleratorRow extends StackRow {
   endMonth: string;
@@ -74,7 +49,6 @@ export interface AcceleratorRow extends StackRow {
 
 export const BARS: AcceleratorRow[] = [...raw.bars]
   .sort((a, b) => a.first_block - b.first_block)
-  .slice(PILOT_BARS)
   .map((bar) => {
     const month = monthOf(bar.first_time);
     return {
@@ -82,7 +56,11 @@ export const BARS: AcceleratorRow[] = [...raw.bars]
       firstBlock: bar.first_block,
       month,
       endMonth: monthOf(bar.last_time),
-      pools: bar.pools,
+      pools: Object.fromEntries(
+        Object.entries(bar.pools).filter(
+          (entry): entry is [string, number] => typeof entry[1] === "number",
+        ),
+      ),
       sum: bar.sum,
       bid: bar.bid,
       paid: bar.paid,
@@ -90,7 +68,11 @@ export const BARS: AcceleratorRow[] = [...raw.bars]
     };
   });
 
-export const POOLS: PoolSeries[] = rankPools(BARS);
+export const POOLS: PoolSeries[] = rankPools(BARS).map((pool) =>
+  pool.id === "unattributed"
+    ? { ...pool, color: "var(--color-ink-600)" }
+    : pool,
+);
 
 export const GRAND_TOTAL = grandTotalOf(BARS, "btc");
 export const GRAND_TOTAL_USD = grandTotalOf(BARS, "usd");

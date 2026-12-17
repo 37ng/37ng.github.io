@@ -23,7 +23,7 @@ export const SERIES: FeeSeries[] = [
   {
     id: "viabtc",
     label: "ViaBTC",
-    source: "1,200 sat/vB, Dec 2026 quote",
+    source: "1,200 sat/vB before discounts",
     color: "var(--series-3)",
     cost: (vsize) => 1_200 * vsize,
   },
@@ -44,21 +44,21 @@ export const SERIES: FeeSeries[] = [
   {
     id: "mempool",
     label: "mempool.space",
-    source: "75k base + 50k above 1,000 vB + min bid, Dec 2026",
+    source: "75k base + 50k above 1,000 vB + modeled bid, Dec 2026",
     color: "var(--color-signal-500)",
     cost: mempoolCost,
   },
   {
-    id: "median",
-    label: "onchain, late 2026 median",
-    source: "~0.13 sat/vB, tx-weighted median, Sep–Dec 2026",
+    id: "example",
+    label: "onchain, example",
+    source: "0.13 sat/vB",
     color: "var(--color-ink-200)",
     cost: (vsize) => 0.13 * vsize,
   },
   {
     id: "onchain",
-    label: "onchain, minimum",
-    source: "0.1 sat/vB, minimum relay fee",
+    label: "onchain, relay",
+    source: "0.1 sat/vB, Bitcoin Core 31 default relay rate",
     color: "var(--color-ink-400)",
     cost: (vsize) => 0.1 * vsize,
   },
@@ -72,7 +72,7 @@ export const SATS_MAX = 20_000_000;
 export const SIZE_MARKS = [
   { vsize: 110, label: "1-in-1-out" },
   { vsize: 141, label: "1-in-2-out" },
-  { vsize: 3_000, label: "24-tx chain" },
+  { vsize: 3_000, label: "package" },
   { vsize: 6_279, label: "200-output batch" },
 ];
 

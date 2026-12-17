@@ -1,3 +1,4 @@
+import raw from "../data/accelerations.json";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import PRICE from "../data/price.json";
@@ -287,7 +288,7 @@ test("months read as a name and a year", () => {
   assert.equal(formatMonth("2026-08"), "aug 2026");
 });
 
-test("users pay at least what the pools took, and the rest is mempool.space's", () => {
+test("estimated charges reconcile with boosts and the modeled difference", () => {
   for (const row of BARS) {
     for (const unit of UNITS) {
       assert.ok(brokerOf(row, unit) > 0, row.month);
@@ -313,4 +314,50 @@ test("pools get no more than the bid, and the bid no more than the payment", () 
     assert.ok(row.sum <= row.bid, row.month);
     assert.ok(row.bid <= row.paid, row.month);
   }
+});
+
+test("the article compares the same blocks and reconciles the published totals", async () => {
+  const { loadOnchainRevenue } = await import("./onchain-revenue-source");
+  const { bars, blocksPerBar } = await loadOnchainRevenue();
+  const matched = bars.filter((bar) => bar.firstBlock >= 831250);
+  assert.equal(matched.at(-1)?.lastBlock, 975624);
+  assert.equal(blocksPerBar, raw.bar_blocks);
+  assert.deepEqual(
+    matched.map((bar) => bar.firstBlock),
+    BARS.map((bar) => bar.firstBlock),
+  );
+  assert.equal(
+    matched.reduce(
+      (sum, bar) => sum + Math.round(bar.feeBtc * SATS_PER_BTC),
+      0,
+    ),
+    1360339038577,
+  );
+  const recent = matched.slice(-12);
+  assert.equal(
+    recent.reduce((sum, bar) => sum + Math.round(bar.feeBtc * SATS_PER_BTC), 0),
+    104060428937,
+  );
+  assert.equal(
+    recent.reduce((sum, bar) => sum + bar.subsidyBtc, 0),
+    164062.5,
+  );
+  assert.equal(
+    raw.bars.reduce((sum, bar) => sum + bar.count, 0),
+    30121,
+  );
+  assert.equal(
+    raw.bars.reduce((sum, bar) => sum + bar.zero, 0),
+    11391,
+  );
+  assert.equal(
+    BARS.reduce((sum, bar) => sum + bar.bid, 0),
+    574372911,
+  );
+  assert.equal(
+    BARS.reduce((sum, bar) => sum + bar.paid, 0),
+    2950497911,
+  );
+  assert.equal(GRAND_TOTAL, 54553704);
+  assert.equal(POOLS.find((pool) => pool.id === "unattributed")?.total, 1380);
 });
