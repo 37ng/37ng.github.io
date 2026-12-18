@@ -39,7 +39,7 @@ const PARTS = [
 ] as const;
 type Part = (typeof PARTS)[number]["id"];
 
-interface AcceleratorPoolsProps {
+interface MempoolSpaceProps {
   rows: AcceleratorRow[];
   pools: PoolSeries[];
   years: { index: number; year: string }[];
@@ -52,14 +52,14 @@ function inUnit(sats: number, row: AcceleratorRow, unit: Unit): number {
   return unit === "btc" ? sats : toBtc(sats) * row.btcUsd;
 }
 
-export function AcceleratorPools({
+export function MempoolSpace({
   rows,
   pools,
   years,
   blocksPerBar,
   paidCeiling,
   variant = "post",
-}: AcceleratorPoolsProps) {
+}: MempoolSpaceProps) {
   const stage = variant === "stage";
   const [unit, setUnit] = useState<Unit>("btc");
   const [cursor, setCursor] = useState<number | null>(null);
@@ -111,7 +111,7 @@ export function AcceleratorPools({
           className="text-signal-500"
           style={stage ? { color: "var(--hero-accent)" } : undefined}
         >
-          BTC offchain income, collected by mempool.space
+          MEMPOOL.SPACE ACCELERATION data
         </span>
         <span className="whitespace-nowrap tabular-nums">
           {formatMonth(rows[0].month)} —{" "}
@@ -412,4 +412,4 @@ function Column({
   );
 }
 
-export default AcceleratorPools;
+export default MempoolSpace;

@@ -1,5 +1,5 @@
 ---
-import { AcceleratorPools } from "./AcceleratorPools";
+import { MempoolSpace } from "./MempoolSpace";
 import {
   BARS,
   BLOCKS_PER_BAR,
@@ -15,7 +15,7 @@ interface Props {
 const { variant = "post" } = Astro.props;
 ---
 
-<AcceleratorPools
+<MempoolSpace
   client:visible
   rows={BARS}
   pools={POOLS}
