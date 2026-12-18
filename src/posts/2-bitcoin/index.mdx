@@ -1,7 +1,7 @@
 ---
-title: "Bitcoin, and miners"
-description: "Miners' income - onchain, offchain and suspected"
-date: "2026-12-04"
+title: "Bitcoin offchain market"
+description: "Public ledger has a private market for accelerating transactions."
+date: "2026-12-16"
 feat: true
 tags: ["bitcoin", "crypto", "cryptocurrency"]
 stageImage: "./assets/bg.webp"
@@ -14,29 +14,33 @@ import AcceleratorPools from "./diagrams/AcceleratorPools.astro";
 import { FeeCompare } from "./diagrams/FeeCompare";
 import OnchainIncome from "./diagrams/OnchainIncome.astro";
 
-I came across [mempool.space](https://mempool.space) the other day. It's a bitcoin block explorer that provides service to accelerate transactions offchain. Users pay a fee(with their credit cards) and specify a transaction hash and it delegate cooperating mining pools(it claims to cover 91.8% of miners) to include this transaction.
+I came across [mempool.space](https://mempool.space) and found it intriguing. It accelerates bitcoin transactions offchain. Users pay a fee (by Lightning, Apple/Google Pay, credit cards, etc.) to get a transaction included in the upcoming block without any onchain activities like RBF and CPFP.
 
-This offchain market is intriguing, so I took a closer look.
+It's intriguing because there were concerns about bitcoin's sustainability due to diminishing miner rewards: Block subsidy halves every 4 years until it goes to 0 in about year 2140. The transaction fee will have to be the sole source of income and it is not looking good. So I wonder whether this could be the silver line.
 
 ## onchain
 
-Before offchain, what is onchain status quo?
+First, what does onchain rewards look like:
 
 <OnchainIncome />
 
+The chart shows the block subsidy/transaction fee from very first day, and their pool attributions.
+
+Some facts:
+
 Block subsidy has been the main resouce of income throughout the years. Transactions fee is ~1% of block subsidy.
 
-Block subsidy declines by design, but transaction fee is also diminishing. Its dollar value doesn't decline same much though.
+Block subsidy declines by design, transaction fee declines too, year 2025,2026 were terrible.
 
-The security budget(bitcoin rewards to miners) has decreased to less than 1% of total circulations.
+If we consider the fee paid to miners the security budget, it has been diminishing to less than 1% of total circulations, less than all countries in the world.(U.S. x%, EU x%, China x%)
 
 ## offchain
 
 ### mempool.space
 
-One of Mempool.space's public APIs exposes every transaction that are accelerated by it in the history.
+Let's now look at offchain data.
 
-A piece of data:
+Mempool.space [publish](https://mempool.space/api/v1/services/accelerator/accelerations/history) accelerated transactions data since Dec 2023, and it shows how they accelerate transactions:
 
 ```json
 [
@@ -63,35 +67,41 @@ A piece of data:
 ]
 ```
 
-What's interesting is `feeDelta` and `bidBoost`, former is max bid for accelerating that transaction. Latter is actual additional bid in order for that transaction to be included in the block. So if a transaction already has paid enough sats, `bidBoost` would've been 0 and users would've been paid for nothing.
+`feeDelta` is max bid set by mempool.space(not by payers). `bidBoost` is the fee needed for this transaction to be included in the block since it could have lower fee than the block required. So if a transaction already has paid enough sats, `bidBoost` would've been 0 and payers would've been paid for nothing.
 
-Mempool.space charge users <Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note> for including a transaction in the next block. The price is very high compared to onchain submission, and even to other acceleration services. For a 1-input-1-output P2WPKH(bc1q) transaction, ~110 vB:
+The total that Mempool.space charges users is:
+
+<Note note="max bid for the transaction">feeDelta</Note> + <Note note ="flat service fee">baseFee</Note> + <Note note ="~50k sats for transactions above 1000vB">vsizeFee</Note>
+
+This chart shows  how actual user payment, `feeDelta`, `bidBoost` distributed.
+
+<AcceleratorPools />
+
+The drag will show distribution of the `bidBoost` to the pools.
+
+
+### Pricing
+
+Is it economic to use offchain accelerator? Here is a chart that compare different accelerations.
+
+<FeeCompare client:visible />
 
 - **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.
 - **MARA Slipstream**: submit the transaction to MARA directly, at a fee rate of at least max(2 × priority rate, 2 sat/vB), paid onchain with no service fee. ~220 sats.
+- **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 average (total fees / total vsize) is ~2.4 sat/vB, so ~264 sats.
 - **AntPool**: a flat 50,000 sats service fee + (target − current fee rate) × vsize. ~50,000 sats.
 - **mempool.space**: 75,000 sats base + 50,000 sats above 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.
 - **F2Pool**: 800 sat/vB × vsize. ~88,000 sats.
 - **ViaBTC**: 1,200 sat/vB × vsize, shown with a 5-30% discount. ~132,000 sats. 20 free slots per hour, only for transactions ≤ 0.5 KB that already pay ≥ 10 sat/vB.
-
 Every accelerator prices the whole unconfirmed package: the transaction plus its unconfirmed parents.
 
-<FeeCompare client:visible />
 
-Only mempool.space published acceleration data.
+## estimate
 
-<AcceleratorPools />
+The exact total offchain transaction fee market is hard to measure since there aren't much data available. But I would estimate it is way less than the onchain transaction fee.
 
-## Summary
+Reasons:
 
-Average
-
-##### draft
-
-TODO:
-visual:
-unify the background color same as post card's
-
-how does these offchain transactions look onchain? effective fee is low but still included? effective fee will not change.
-dig down disappeared pools and new pools
-pools force miners to include low fee transactions, that's why mempool.space **has added and fresh txs**. (wokao) how about we use its data again to visualize?
+- mempool.space has 91.8% pools covered and it's less than 1% of onchain transaction fee.
+- No other accelerators publish their data, but [ViaBTC accelerator page](https://www.viabtc.com/en/tools/txaccelerator) does mention "total accelerated transactions: 813109". That's about 120 months since ViaBTC launched its accelerator around Dec 2016. It's ~6700 transactions per month(6x the mempool). The number looks a lot, but it provides 20 free acceleration per hour per user. Also, the website's total number doesn't change for a day or two. The free transaction threshold 10 sat/vB is too high(it wouldn't have needed an acceleration), the price is about 4-8x mempool.space. Meaning this website hasn't been maintained for a while.
+- Offchain acceleration is expensive and only in rare cases are they needed.
