@@ -16,6 +16,10 @@ const SAMPLES = 120;
 const X_TICKS = [100, 300, 1_000, 3_000, 10_000];
 const Y_TICKS = [10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000];
 const DEFAULT_VSIZE = 110;
+const LEGEND = [
+  ...SERIES.filter((series) => series.id === "mempool"),
+  ...SERIES.filter((series) => series.id !== "mempool"),
+];
 
 const x = (vsize: number) => logPosition(vsize, VSIZE_MIN, VSIZE_MAX) * 100;
 const y = (sats: number) =>
@@ -42,6 +46,7 @@ function pathOf(cost: (vsize: number) => number): string {
 export function FeeCompare() {
   const [vsize, setVsize] = useState(DEFAULT_VSIZE);
   const [focus, setFocus] = useState<string | null>(null);
+  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const paths = useMemo(() => SERIES.map((series) => pathOf(series.cost)), []);
   const onchain = SERIES.find((series) => series.id === "onchain")!.cost(vsize);
 
@@ -53,6 +58,25 @@ export function FeeCompare() {
     );
     setVsize(vsizeAt(fraction));
   };
+
+  const hoverLine =
+    (id: string) => (event: React.PointerEvent<SVGPathElement>) => {
+      const box = event.currentTarget.ownerSVGElement!.getBoundingClientRect();
+      setFocus(id);
+      setPointer({
+        x: ((event.clientX - box.left) / box.width) * 100,
+        y: ((event.clientY - box.top) / box.height) * 100,
+      });
+    };
+  const leaveLine = () => {
+    setFocus(null);
+    setPointer(null);
+  };
+
+  const focused = SERIES.find((series) => series.id === focus);
+  const bubbleAt = focused
+    ? (pointer ?? { x: x(vsize), y: y(focused.cost(vsize)) })
+    : null;
 
   return (
     <figure className="not-prose my-10 w-full border border-ink-700 p-5 text-ink-300">
@@ -147,6 +171,20 @@ export function FeeCompare() {
                 style={{ transition: "opacity 140ms linear" }}
               />
             ))}
+            {SERIES.map((series) => (
+              <path
+                key={`${series.id}-hit`}
+                d={paths[SERIES.indexOf(series)]}
+                fill="none"
+                stroke="transparent"
+                strokeWidth={12}
+                vectorEffect="non-scaling-stroke"
+                pointerEvents="stroke"
+                onPointerEnter={hoverLine(series.id)}
+                onPointerMove={hoverLine(series.id)}
+                onPointerLeave={leaveLine}
+              />
+            ))}
           </svg>
           <div
             className="pointer-events-none absolute inset-y-0 w-px"
@@ -170,6 +208,20 @@ export function FeeCompare() {
               aria-hidden="true"
             />
           ))}
+          {focused && bubbleAt ? (
+            <div
+              className="pointer-events-none absolute z-10 w-64 max-w-[80vw] border border-ink-700 bg-ink-950 px-2.5 py-2 font-mono text-[10px] normal-case leading-snug tracking-normal text-ink-200 shadow-lg"
+              style={{
+                left: `${bubbleAt.x}%`,
+                top: `${bubbleAt.y}%`,
+                transform: `translate(${bubbleAt.x > 55 ? "calc(-100% - 10px)" : "10px"}, ${bubbleAt.y > 45 ? "calc(-100% - 10px)" : "10px"})`,
+              }}
+              role="tooltip"
+            >
+              <span className="font-semibold text-ink-50">{focused.label}</span>
+              : {focused.note}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -193,7 +245,7 @@ export function FeeCompare() {
         className="mt-5 grid gap-y-1 font-mono text-[10px] tabular-nums sm:grid-cols-2 sm:gap-x-6"
         onPointerLeave={() => setFocus(null)}
       >
-        {SERIES.map((series) => {
+        {LEGEND.map((series) => {
           const cost = series.cost(vsize);
           return (
             <button
@@ -232,6 +284,10 @@ export function FeeCompare() {
           );
         })}
       </div>
+
+      <figcaption className="mt-4 font-mono text-[9px] opacity-55">
+        (quotes collected 2026-12-16)
+      </figcaption>
     </figure>
   );
 }

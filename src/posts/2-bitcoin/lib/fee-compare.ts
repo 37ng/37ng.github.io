@@ -4,6 +4,8 @@ export interface FeeSeries {
   source: string;
   color: string;
   dashed?: boolean;
+  /** How the line is calculated, shown in the hover bubble. */
+  note: string;
   cost: (vsize: number) => number;
 }
 
@@ -22,6 +24,7 @@ export function mempoolCost(vsize: number): number {
 export const SERIES: FeeSeries[] = [
   {
     id: "viabtc",
+    note: "1,200 sat/vB × vsize, shown with a 5-30% discount. ~132,000 sats. 20 free slots per hour, only for transactions ≤ 0.5 KB that already pay ≥ 10 sat/vB.",
     label: "ViaBTC",
     source: "1,200 sat/vB, Dec 2026 quote",
     color: "var(--series-3)",
@@ -29,6 +32,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "f2pool",
+    note: "800 sat/vB × vsize. ~88,000 sats.",
     label: "F2Pool",
     source: "800 sat/vB, Dec 2026 quote",
     color: "var(--series-5)",
@@ -36,6 +40,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "antpool",
+    note: "a flat 50,000 sats service fee + (target − current fee rate) × vsize. ~50,000 sats.",
     label: "AntPool",
     source: "50k service fee + bid from 0.1 to 0.13 sat/vB, Dec 2026 quote",
     color: "var(--series-7)",
@@ -43,6 +48,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "mempool",
+    note: "75,000 sats base + 50,000 sats above 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.",
     label: "mempool.space",
     source: "75k base + 50k above 1,000 vB + min bid, Dec 2026",
     color: "var(--color-signal-500)",
@@ -50,6 +56,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "median",
+    note: "fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.",
     label: "onchain, late 2026 median",
     source: "~0.13 sat/vB, tx-weighted median, Sep–Dec 2026",
     color: "var(--color-ink-200)",
@@ -57,6 +64,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "onchain",
+    note: "fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.",
     label: "onchain, minimum",
     source: "0.1 sat/vB, minimum relay fee",
     color: "var(--color-ink-400)",
