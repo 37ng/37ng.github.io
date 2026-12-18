@@ -3,8 +3,8 @@ Instructions for AI agents, curated by humans.
 # agent rules
 
 - Don't write to this AGENTS.md file, in any cases.
-- when working on a new task, always create new git worktree and work there, and create github PR. merge with squash commit.
-- only comment when absolutely necessary, must be less than 30 words
+- when working on a new task, use git worktree with the task name, and create a github PR.
+- only comment when absolutely necessary, less than 30 words
 
 # architecture 
 
