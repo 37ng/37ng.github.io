@@ -28,9 +28,11 @@ export interface Chart {
 export function PoolsToggle({
   expanded,
   onToggle,
+  label = "pools",
 }: {
   expanded: boolean;
   onToggle: () => void;
+  label?: string;
 }) {
   return (
     <button
@@ -40,7 +42,7 @@ export function PoolsToggle({
       className="-mb-4 mt-4 flex w-full cursor-pointer flex-col items-center gap-0.5 py-1 opacity-60 hover:opacity-100"
     >
       <span className="font-mono text-[9px]">
-        {expanded ? "hide pools" : "show pools"}
+        {expanded ? "hide" : "show"} {label}
       </span>
       <svg
         viewBox="0 0 28 14"

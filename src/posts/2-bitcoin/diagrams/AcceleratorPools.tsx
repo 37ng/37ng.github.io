@@ -241,6 +241,7 @@ export function AcceleratorPools({
 
       <PoolsToggle
         expanded={expanded}
+        label="pool distribution of bidBoost"
         onToggle={() => {
           setExpanded((open) => !open);
           setPool(null);
