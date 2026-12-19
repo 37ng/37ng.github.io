@@ -314,3 +314,28 @@ test("pools get no more than the bid, and the bid no more than the payment", () 
     assert.ok(row.bid <= row.paid, row.month);
   }
 });
+
+test("article compares payments and onchain fees over identical blocks", async () => {
+  const { loadOnchainRevenue } = await import("./onchain-revenue-source");
+  const { bars } = await loadOnchainRevenue();
+  const sample = bars.filter(
+    (bar) => bar.firstBlock >= 831_250 && bar.lastBlock <= 975_624,
+  );
+  assert.deepEqual(
+    BARS.map((row) => row.firstBlock),
+    sample.map((bar) => bar.firstBlock),
+  );
+  const fees = sample.reduce(
+    (sum, bar) => sum + Math.round(bar.feeBtc * SATS_PER_BTC),
+    0,
+  );
+  const payments = BARS.reduce((sum, row) => sum + row.paid, 0);
+  assert.equal(fees, 1_360_339_038_577);
+  assert.equal(payments, 2_953_238_898);
+  assert.equal(
+    BARS.reduce((sum, row) => sum + row.bid, 0),
+    574_538_898,
+  );
+  assert.equal(GRAND_TOTAL, 54_558_429);
+  assert.equal(((100 * payments) / fees).toFixed(2), "0.22");
+});

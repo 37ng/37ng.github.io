@@ -33,9 +33,9 @@ const SOLID = "var(--color-signal-500)";
 const HATCH = `repeating-linear-gradient(135deg, color-mix(in srgb, ${OUTLINE} 70%, transparent) 0 1px, transparent 1px 4px)`;
 
 const PARTS = [
-  { id: "paid", label: "est. user payment" },
+  { id: "paid", label: "modeled payment" },
   { id: "bid", label: "feeDelta, max bid" },
-  { id: "sum", label: "bidBoost, forgone fees" },
+  { id: "sum", label: "bidBoost, fee top-up" },
 ] as const;
 type Part = (typeof PARTS)[number]["id"];
 
@@ -156,7 +156,7 @@ export function AcceleratorPools({
           className="relative flex-1 touch-none select-none"
           style={{ height: plotHeight }}
           role="img"
-          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}: ${expanded ? `estimated forgone fees (bidBoost), stacked by pool${pool ? `, showing ${pool} alone` : ""}` : "outline shows estimated user payments, hatching shows maximum bids (feeDelta), solid shows estimated forgone fees (bidBoost)"}.`}
+          aria-label={`Offchain fees per ${formatHeight(blocksPerBar)} blocks in ${unit === "btc" ? "BTC" : "US dollars"}: ${expanded ? `estimated fee top-up (bidBoost), stacked by pool${pool ? `, showing ${pool} alone` : ""}` : "outline shows modeled payments, hatching shows maximum bids (feeDelta), solid shows estimated fee top-up (bidBoost)"}.`}
         >
           {ticks.map((tick) => (
             <div

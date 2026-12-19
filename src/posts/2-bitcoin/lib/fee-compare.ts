@@ -24,7 +24,7 @@ export function mempoolCost(vsize: number): number {
 export const SERIES: FeeSeries[] = [
   {
     id: "viabtc",
-    note: "1,200 sat/vB × vsize, shown with a 5-30% discount. ~132,000 sats. 20 free slots per hour, only for transactions ≤ 0.5 KB that already pay ≥ 10 sat/vB.",
+    note: "1,200 sat/vB before discounts.",
     label: "ViaBTC",
     source: "1,200 sat/vB, Dec 2026 quote",
     color: "var(--series-3)",
@@ -32,7 +32,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "f2pool",
-    note: "800 sat/vB × vsize. ~88,000 sats.",
+    note: "800 sat/vB.",
     label: "F2Pool",
     source: "800 sat/vB, Dec 2026 quote",
     color: "var(--series-5)",
@@ -40,7 +40,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "antpool",
-    note: "a flat 50,000 sats service fee + (target − current fee rate) × vsize. ~50,000 sats.",
+    note: "50,000 sats plus a modeled increase from 0.10 to 0.13 sat/vB.",
     label: "AntPool",
     source: "50k service fee + bid from 0.1 to 0.13 sat/vB, Dec 2026 quote",
     color: "var(--series-7)",
@@ -48,7 +48,7 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "mempool",
-    note: "75,000 sats base + 50,000 sats above 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.",
+    note: "75,000 sats plus 50,000 above 1,000 vB and a bid of 5 sat/vB with a 1,000 sat minimum.",
     label: "mempool.space",
     source: "75k base + 50k above 1,000 vB + min bid, Dec 2026",
     color: "var(--color-signal-500)",
@@ -56,17 +56,17 @@ export const SERIES: FeeSeries[] = [
   },
   {
     id: "median",
-    note: "fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.",
-    label: "onchain, late 2026 median",
-    source: "~0.13 sat/vB, tx-weighted median, Sep–Dec 2026",
+    note: "Median of 1,800 sampled block medians, weighted by transaction count.",
+    label: "onchain, late 2026 estimate",
+    source: "~0.13 sat/vB, sampled block medians, Sep–Dec 2026",
     color: "var(--color-ink-200)",
     cost: (vsize) => 0.13 * vsize,
   },
   {
     id: "onchain",
-    note: "fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats; the Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.",
-    label: "onchain, minimum",
-    source: "0.1 sat/vB, minimum relay fee",
+    note: "Bitcoin Core 30 default minimum relay rate. Nodes can set their own.",
+    label: "onchain, relay default",
+    source: "0.1 sat/vB, Bitcoin Core 30",
     color: "var(--color-ink-400)",
     cost: (vsize) => 0.1 * vsize,
   },
