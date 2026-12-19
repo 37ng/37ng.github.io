@@ -66,16 +66,11 @@ So how much of the user’s payment reaches the miner? [DMND](https://blog.dmnd.
 
 ### pricing
 
-For a 110 vB transaction with confirmed parents, how much would each option cost? The onchain lines show the transaction fee itself. The accelerator lines show additional charges based on December 2026 quotes. Prices can change, and unconfirmed parents can increase the size used for pricing.
+Is it economical to use an offchain accelerator? At the [sampled rate of 0.13 sat/vB](https://github.com/37ng/37ng.github.io/pull/105), the onchain fee was far below the extra charges quoted by all four paid services in December 2026.
+
+The gap depends on transaction size. [ViaBTC and F2Pool](https://github.com/37ng/37ng.github.io/pull/96) charge by the virtual byte, while [AntPool](https://github.com/37ng/37ng.github.io/pull/97) and mempool.space add a bid to a base fee. Unconfirmed parents can increase the size used for pricing.
 
 <FeeCompare client:visible />
-
-- **Onchain.** [Bitcoin Core 30's default minimum relay rate](https://bitcoincore.org/en/releases/30.0/) of 0.1 sat/vB works out to 11 sats. Nodes can set their own policy. A [sample of 1,800 blocks](https://github.com/37ng/37ng.github.io/pull/105) from September 16 to December 16, 2026 gives about 0.13 sat/vB, or 14 sats, using the median of block medians weighted by transaction count.
-- **[AntPool](https://github.com/37ng/37ng.github.io/pull/97).** A 50,000 sat service fee plus the increase from 0.10 to 0.13 sat/vB in this example comes to about 50,003 sats.
-- **mempool.space.** A 75,000 sat base fee plus a bid of 5 sat/vB with a 1,000 sat minimum comes to 76,000 sats. Above 1,000 vB the model adds 50,000 sats.
-- **[F2Pool and ViaBTC](https://github.com/37ng/37ng.github.io/pull/96).** At 800 and 1,200 sat/vB respectively, the quotes come to 88,000 and 132,000 sats before discounts. [ViaBTC](https://support.viabtc.com/hc/en-us/articles/9704354369295-BTC-Transaction-Accelerator) also offers 20 free slots per hour, first come, first served, for transactions up to 0.5 KB paying at least 0.0001 BTC/KB.
-
-[MARA Slipstream](https://slipstream.mara.com/) takes direct submissions with the fee paid onchain. Its minimum is twice the priority rate or 2 sat/vB, whichever is higher. At the floor, that's 220 sats.
 
 ## estimate
 
