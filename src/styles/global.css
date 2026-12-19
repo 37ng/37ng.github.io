@@ -127,9 +127,6 @@ html[data-posts-open="true"] .stage-caption {
 .paper-sheet {
   --sheet-hi: #ffffff;
   --sheet-bg: #f6f7f5;
-  --sheet-tint: #3f78c0;
-  --sheet-tint-opacity: 1.24%;
-  --sheet-card-tint-opacity: 3.69%;
   --sheet-lo: #e9ecef;
   --sheet-stroke: color-mix(in srgb, #1d232c 80%, transparent);
   --sheet-margin: color-mix(in srgb, #d72d1a 55%, transparent);
@@ -147,37 +144,6 @@ html[data-posts-open="true"] .stage-caption {
       transparent 70%
     ),
     var(--sheet-bg);
-}
-html[data-theme="dark"] .paper-sheet {
-  --sheet-hi: #1b2a40;
-  --sheet-bg: #0c131e;
-  --sheet-tint: #8fb8ec;
-  --sheet-tint-opacity: 0.81%;
-  --sheet-card-tint-opacity: 2.43%;
-  --sheet-lo: #070b12;
-  --sheet-stroke: color-mix(in srgb, #eef3f9 88%, transparent);
-  --sheet-margin: color-mix(in srgb, #ff5a44 70%, transparent);
-  --sheet-fibre-blend: screen;
-  --sheet-fibre: 0.05;
-}
-html[data-theme="dark"][data-stage="prologue"] {
-  --stage-title: var(--color-ink-50);
-  --stage-body: var(--color-ink-300);
-}
-html[data-theme="dark"][data-posts-open="true"][data-stage="prologue"]
-  .stage-layer {
-  filter: saturate(0.8) brightness(0.8) blur(1px);
-}
-/* Match the former grid’s average tint, including its denser spacing on cards. */
-.paper-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--sheet-tint);
-  opacity: var(--sheet-tint-opacity);
-}
-.posts-fan-card-sheet .paper-sheet::before {
-  opacity: var(--sheet-card-tint-opacity);
 }
 .paper-margin {
   left: clamp(32px, 9vw, 168px);
@@ -488,9 +454,6 @@ html[data-theme="light"]:has(#post) .chart-mark {
   transition:
     transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 420ms ease;
-}
-html[data-theme="dark"] .posts-fan-card-sheet .text-paper-ink {
-  color: #eef3f9;
 }
 .posts-fan[data-raised="true"] .posts-fan-card[data-active="true"] {
   --fan-lift: clamp(-64px, -17vw, -104px);
