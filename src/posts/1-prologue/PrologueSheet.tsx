@@ -1,24 +1,17 @@
 interface PrologueSheetProps {
   filterId: string;
-  grid?: "stage" | "card";
+  variant?: "stage" | "card";
 }
 
 export function PrologueSheet({
   filterId,
-  grid = "stage",
+  variant = "stage",
 }: PrologueSheetProps) {
   return (
     <div className="paper-sheet absolute inset-0">
       <div
         className={
-          grid === "card"
-            ? "paper-grid paper-grid-card absolute inset-0"
-            : "paper-grid absolute inset-0"
-        }
-      />
-      <div
-        className={
-          grid === "card"
+          variant === "card"
             ? "paper-margin paper-margin-card absolute inset-y-0"
             : "paper-margin absolute inset-y-0"
         }

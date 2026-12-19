@@ -102,7 +102,7 @@ export function PostsFan({ posts }: { posts: Stage[] }) {
                   sheetFace ? "posts-fan-card-sheet" : "bg-paper-200"
                 }`}
               >
-                {sheetFace && Art && <Art grid="card" />}
+                {sheetFace && Art && <Art variant="card" />}
                 <div
                   className={`relative pt-3 ${sheetFace ? "pr-3.5 pl-[calc(14%+10px)]" : "px-3.5"}`}
                 >

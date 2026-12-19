@@ -1,10 +1,10 @@
 import { PrologueSheet } from "@/posts/1-prologue/PrologueSheet";
 
-function PrologueArt({ grid }: { grid: "stage" | "card" }) {
+function PrologueArt({ variant }: { variant: "stage" | "card" }) {
   return (
     <PrologueSheet
-      grid={grid}
-      filterId={grid === "stage" ? "paper-pencil" : "paper-pencil-prologue"}
+      variant={variant}
+      filterId={variant === "stage" ? "paper-pencil" : "paper-pencil-prologue"}
     />
   );
 }
