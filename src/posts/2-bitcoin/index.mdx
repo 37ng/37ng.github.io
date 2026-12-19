@@ -95,7 +95,6 @@ Is it economical to use an offchain accelerator? Select a transaction size in th
 The examples below use a 110 vB transaction.
 
 - **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.
-- **MARA Slipstream**: submit the transaction to MARA directly, at a fee rate of at least max(2 × priority rate, 2 sat/vB), paid onchain with no service fee. ~220 sats.
 - **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 average (total fees / total vsize) is ~2.4 sat/vB, so ~264 sats.
 - **AntPool**: a flat service fee of 50,000 sats + (target fee rate − current fee rate) × vsize. ~50,000 sats.
 - **mempool.space**: a base fee of 75,000 sats + 50,000 sats for transactions over 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.
