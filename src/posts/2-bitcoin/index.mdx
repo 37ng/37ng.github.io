@@ -88,9 +88,11 @@ So how much of the user’s payment reaches the miner? [DMND](https://blog.dmnd.
 
 ### Pricing
 
-Is it economical to use an offchain accelerator? Here's a chart comparing different acceleration options. The prices below assume a 110 vB transaction.
+Is it economical to use an offchain accelerator? Select a transaction size in the chart to compare costs across acceleration options.
 
 <FeeCompare client:visible />
+
+The examples below use a 110 vB transaction.
 
 - **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.
 - **MARA Slipstream**: submit the transaction to MARA directly, at a fee rate of at least max(2 × priority rate, 2 sat/vB), paid onchain with no service fee. ~220 sats.
