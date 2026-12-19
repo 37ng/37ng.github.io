@@ -128,9 +128,6 @@ html[data-posts-open="true"] .stage-caption {
   --sheet-hi: #ffffff;
   --sheet-bg: #f6f7f5;
   --sheet-lo: #e9ecef;
-  --sheet-grid: #3f78c0;
-  --sheet-minor: 11%;
-  --sheet-major: 22%;
   --sheet-stroke: color-mix(in srgb, #1d232c 80%, transparent);
   --sheet-margin: color-mix(in srgb, #d72d1a 55%, transparent);
   --sheet-fibre-blend: multiply;
@@ -152,9 +149,6 @@ html[data-theme="dark"] .paper-sheet {
   --sheet-hi: #1b2a40;
   --sheet-bg: #0c131e;
   --sheet-lo: #070b12;
-  --sheet-grid: #8fb8ec;
-  --sheet-minor: 7%;
-  --sheet-major: 15%;
   --sheet-stroke: color-mix(in srgb, #eef3f9 88%, transparent);
   --sheet-margin: color-mix(in srgb, #ff5a44 70%, transparent);
   --sheet-fibre-blend: screen;
@@ -167,35 +161,6 @@ html[data-theme="dark"][data-stage="prologue"] {
 html[data-theme="dark"][data-posts-open="true"][data-stage="prologue"]
   .stage-layer {
   filter: saturate(0.8) brightness(0.8) blur(1px);
-}
-.paper-grid {
-  --minor: color-mix(
-    in srgb,
-    var(--sheet-grid) var(--sheet-minor),
-    transparent
-  );
-  --major: color-mix(
-    in srgb,
-    var(--sheet-grid) var(--sheet-major),
-    transparent
-  );
-  background-image:
-    linear-gradient(to right, var(--minor) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--minor) 1px, transparent 1px),
-    linear-gradient(to right, var(--major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--major) 1px, transparent 1px);
-  background-size:
-    24px 24px,
-    24px 24px,
-    120px 120px,
-    120px 120px;
-}
-.paper-grid-card {
-  background-size:
-    8px 8px,
-    8px 8px,
-    40px 40px,
-    40px 40px;
 }
 .paper-margin {
   left: clamp(32px, 9vw, 168px);

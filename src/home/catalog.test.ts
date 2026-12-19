@@ -40,8 +40,9 @@ test("cards follow supplied caption order and select thumbnail, full-face art or
   );
   assert.match(
     html,
-    /fallback copy.*thumb\.webp.*posts-fan-card-sheet.*paper-grid-card/s,
+    /fallback copy.*thumb\.webp.*posts-fan-card-sheet.*paper-margin-card/s,
   );
   assert.equal(html.match(/aspect-square/g)?.length, 2);
+  assert.doesNotMatch(html, /paper-grid/);
   assert.doesNotMatch(html, /full\.webp/);
 });
