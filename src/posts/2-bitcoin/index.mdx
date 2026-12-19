@@ -38,7 +38,7 @@ If we consider the fees paid to miners to be Bitcoin's security budget, that bud
 
 ### mempool.space
 
-Suppose your transaction is stuck because its fee is too low. You can give mempool.space the transaction ID and pay an extra fee offchain. The service then asks participating mining pools to prioritize your transaction when they build their next block. The transaction itself stays the same.
+Suppose your transaction is stuck because its fee is too low. You can give mempool.space the transaction hash and pay an extra fee offchain. The service then asks participating mining pools to prioritize your transaction when they build their next block. The transaction itself stays the same.
 
 Since December 2023, mempool.space has [published data on accelerated transactions](https://mempool.space/api/v1/services/accelerator/accelerations/history). The data show how the service accelerates transactions.
 
@@ -76,7 +76,7 @@ In the example above, mempool.space bid 25,013 sats, but `bidBoost` was 0. That 
 
 Here's how mempool.space calculates the total it charges users.
 
-<Note note="maximum bid for the transaction">feeDelta</Note> + <Note note="flat service fee">baseFee</Note> + <Note note="~50,000 sats for transactions over 1,000 vB">vsizeFee</Note>
+user payment = <Note note="maximum bid for the transaction">feeDelta</Note> + <Note note="flat service fee">baseFee</Note> + <Note note="~50,000 sats for transactions over 1,000 vB">vsizeFee</Note>
 
 The chart compares estimated user payments, maximum bids (`feeDelta`), and forgone fees (`bidBoost`). The public records don’t include the service fees, so I used the December 2026 rates to estimate what users paid.
 
@@ -92,13 +92,13 @@ Is it economical to use an offchain accelerator? Here's a chart comparing differ
 
 <FeeCompare client:visible />
 
-- **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.
-- **MARA Slipstream**: submit the transaction to MARA directly, at a fee rate of at least max(2 × priority rate, 2 sat/vB), paid onchain with no service fee. ~220 sats.
-- **onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 average (total fees / total vsize) is ~2.4 sat/vB, so ~264 sats.
-- **AntPool**: a flat service fee of 50,000 sats + (target fee rate − current fee rate) × vsize. ~50,000 sats.
-- **mempool.space**: a base fee of 75,000 sats + 50,000 sats for transactions over 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.
-- **F2Pool**: 800 sat/vB × vsize. ~88,000 sats.
-- **ViaBTC**: 1,200 sat/vB × vsize, shown with a 5–30% discount. ~132,000 sats. ViaBTC offers 20 free slots per hour, only for transactions ≤ 0.5 KB that already pay ≥ 10 sat/vB.
+**onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 median is ~0.13 sat/vB, so ~14 sats.
+**MARA Slipstream**: submit the transaction to MARA directly, at a fee rate of at least max(2 × priority rate, 2 sat/vB), paid onchain with no service fee. ~220 sats.
+**onchain**: fee rate × vsize. The minimum relay fee is 0.1 sat/vB, so ~11 sats. The Sep–Dec 2026 average (total fees / total vsize) is ~2.4 sat/vB, so ~264 sats.
+**AntPool**: a flat service fee of 50,000 sats + (target fee rate − current fee rate) × vsize. ~50,000 sats.
+**mempool.space**: a base fee of 75,000 sats + 50,000 sats for transactions over 1,000 vB + a bid of at least 1,000 sats (5 / 10 / 15 sat/vB × vsize). ~76,000 sats.
+**F2Pool**: 800 sat/vB × vsize. ~88,000 sats.
+**ViaBTC**: 1,200 sat/vB × vsize, shown with a 5–30% discount. ~132,000 sats. ViaBTC offers 20 free slots per hour, only for transactions ≤ 0.5 KB that already pay ≥ 10 sat/vB.
 
 Every accelerator prices the whole unconfirmed package: the transaction plus its unconfirmed parents.
 
