@@ -27,7 +27,7 @@ test("manual order comes first and unlisted stages retain collection order", () 
   assert.equal(landingStage([]), "");
 });
 
-test("cards follow supplied caption order and select thumbnail, full-face art or text", () => {
+test("cards follow supplied order and select thumbnail, full-face art or text", () => {
   const posts = [
     { ...stage("new"), description: "fallback copy" },
     { ...stage("bitcoin"), heroImage: "thumb.webp", stageImage: "full.webp" },
@@ -38,11 +38,14 @@ test("cards follow supplied caption order and select thumbnail, full-face art or
     [...html.matchAll(/href="\/([^"]+)"/g)].map((m) => m[1]),
     ["new", "bitcoin", "prologue"],
   );
-  assert.match(
-    html,
-    /fallback copy.*thumb\.webp.*posts-fan-card-sheet.*paper-margin-card/s,
-  );
-  assert.equal(html.match(/aspect-square/g)?.length, 2);
+  const cards = [...html.matchAll(/<a [^>]*>.*?<\/a>/gs)];
+  posts.forEach(({ title }, i) => {
+    const card = cards[i][0];
+    assert.ok(card.includes(`aria-label="${title}"`));
+    assert.ok(!card.includes(`>${title}<`));
+  });
+  assert.match(html, /fallback copy.*thumb\.webp.*paper-margin-card/s);
+  assert.match(cards[1][0], /absolute inset-0 bg-cover/);
   assert.doesNotMatch(html, /paper-grid/);
   assert.doesNotMatch(html, /full\.webp/);
 });
